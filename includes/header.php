@@ -24,7 +24,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>Galleon Industrial Ltd.</title>
 <link rel="stylesheet" type="text/css" href="css/lrtk.css?ver=2.1" />
-<link rel="stylesheet" type="text/css" href="css/style.css?ver=2.2" />
+<link rel="stylesheet" type="text/css" href="css/style.css?ver=2.4" />
 <script type="text/javascript" src="js/jquery-1.10.2.min.js"></script>
 <script type="text/javascript" src="js/focus.js?ver=2.1"></script>
 </head>

@@ -23,6 +23,12 @@ function categoryLink($category) {
 	return 'our_products.php?section=' . rawurlencode($category['icon']);
 }
 
+function pageBanner($title, $pattern) {
+	return '<div class="page-banner page-banner-' . $pattern . '"><div class="wrap">' .
+		'<h1>' . $title . '</h1>' .
+		'</div></div>';
+}
+
 define('PRODUCTS_BANNER',
 	'<div id="opbanner"><div class="wrap">' .
 	'<h1>Our Products</h1>' .

@@ -1,5 +1,6 @@
 <?php
-	$bannerStr = '<div id="aubanner"></div>';
+	require_once('includes/theme.php');
+	$bannerStr = pageBanner('About Us', 'company');
 
 	include_once('includes/application.php');
 	include_once('includes/header.php');

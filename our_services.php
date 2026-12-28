@@ -1,5 +1,6 @@
 <?php
-	$bannerStr = '<div id="osbanner"></div>';
+	require_once('includes/theme.php');
+	$bannerStr = pageBanner('Our Services', 'services');
 
 	include_once('includes/application.php');
 	include_once('includes/header.php');

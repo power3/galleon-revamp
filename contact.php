@@ -1,5 +1,6 @@
 <?php
-	$bannerStr = '<div id="cbanner"></div>';
+	require_once('includes/theme.php');
+	$bannerStr = pageBanner('Contact Us', 'contact');
 
 	include_once('includes/application.php');
 	include_once('includes/header.php');

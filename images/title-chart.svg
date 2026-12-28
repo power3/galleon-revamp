@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="180" viewBox="0 0 1920 180" fill="none">
+  <defs>
+    <pattern id="meridians" width="80" height="60" patternUnits="userSpaceOnUse">
+      <path d="M0 60 Q6 30 0 0 H80" stroke="#c4f6ff" opacity=".23"/>
+      <path d="M36 30h8m-4-4v8" stroke="#c4f6ff" opacity=".26"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="white"/>
+      <stop offset=".45" stop-color="white"/>
+      <stop offset=".64" stop-color="white" stop-opacity="0"/>
+      <stop offset=".82" stop-color="white" stop-opacity="0"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="edges"><rect width="1920" height="180" fill="url(#fade)"/></mask>
+    <path id="swell" d="M-20 70C130 0 223 245 470 158S756 232 1004 140 1220 3 1430 70 1740 189 1950 53"/>
+    <g id="waves" stroke="#95f0ec" stroke-width=".8">
+      <use href="#swell"/>
+      <use href="#swell" y="6"/>
+      <use href="#swell" y="12"/>
+      <use href="#swell" y="18"/>
+    </g>
+  </defs>
+  <g mask="url(#edges)">
+    <rect width="1920" height="180" fill="url(#meridians)"/>
+    <g opacity=".33">
+      <use href="#waves"/>
+      <use href="#waves" y="24"/>
+      <use href="#waves" y="48"/>
+    </g>
+    <g transform="translate(380 90) rotate(18)" stroke="#dcfffa" opacity=".4">
+      <circle r="106" stroke-width=".6"/>
+      <circle r="99" stroke-dasharray="1 4.18" stroke-width="8"/>
+      <circle r="92"/>
+      <circle r="73" stroke-dasharray="3 6"/>
+      <path d="M-140 0H140M0-130V130M-73-73 73 73M-73 73 73-73" opacity=".65"/>
+      <path d="M0-87 12-12 77 0 12 12 0 87-12 12-77 0-12-12Z"/>
+      <path d="M0 0V-87L-12-12ZM0 0H77L12-12ZM0 0V87L12 12ZM0 0H-77L-12 12Z" fill="#a1e4eb" opacity=".6"/>
+      <circle r="6" fill="#114774"/>
+    </g>
+    <path d="M690 204C821 155 834 83 906 86S1030 85 1110 12" stroke="#fff" stroke-dasharray="4 5" opacity=".65"/>
+    <g stroke="#fbdb89" fill="#fbdb89">
+      <circle cx="906" cy="86" r="4"/>
+      <circle cx="906" cy="86" r="10" fill="none"/>
+    </g>
+  </g>
+</svg>

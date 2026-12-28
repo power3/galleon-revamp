@@ -1,5 +1,6 @@
 <?php
-	$bannerStr = '<div id="ctbanner"></div>';
+	require_once('includes/theme.php');
+	$bannerStr = pageBanner('Client Testimonials', 'social');
 	
 	include_once('includes/application.php');
 	include_once('includes/header.php');

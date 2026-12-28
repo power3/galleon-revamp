@@ -1,5 +1,6 @@
 <?php
-	$bannerStr = '<div id="dbanner"></div>';
+	require_once('includes/theme.php');
+	$bannerStr = pageBanner('Download', 'download');
 
 	include_once('includes/application.php');
 	include_once('includes/header.php');
