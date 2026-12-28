@@ -4,9 +4,9 @@
 
 	$lang = $_SESSION['lang'];
 
-	$topCategoryCache = file_get_contents("cache/top_categories");
+	$topCategoryCache = file_get_contents(TOP_CATEGORY_CACHE);
 	$topCategories = json_decode($topCategoryCache, true);
-	$topCategories = $topCategories[$lang];
+	$topCategories = isset($topCategories[$lang]) ? $topCategories[$lang] : array();
 
 	foreach($topCategories as $key=>$topCategory) {
 		$subCategoryStr = "";
@@ -14,12 +14,12 @@
 		$i = 0;
 		foreach($topCategory["sub_categories"] as $subCategory) {
 			if($i % 3 == 0)
-				$subCategoryStr .= '<tr>\n';
+				$subCategoryStr .= "<tr>\n";
 
 			$subCategoryStr .= '<td width="204" height="26"><a href="our_products.php?category_id=' . $subCategory['category_id'] . '" class="navbg2">- ' . $subCategory['category_name'] . '</a></td>';
 
 			if($i % 3 == 2)
-				$subCategoryStr .= '</tr>\n';
+				$subCategoryStr .= "</tr>\n";
 		}
 
 		$topCategories[$key]['sub_category_str'] = $subCategoryStr;
@@ -40,7 +40,7 @@
 
 
 <link rel="stylesheet" type="text/css" href="css/style.css" />
-<script src="http://code.jquery.com/jquery-latest.js"></script>
+<script src="https://code.jquery.com/jquery-latest.js"></script>
 <script type="text/javascript">
 <!--
 function showSubCategories(catID) {
@@ -51,7 +51,7 @@ function showSubCategories(catID) {
 	foreach($topCategories as $topCategory) {
 ?>
 		case(<?= $topCategory["category_id"]; ?>):
-			subCategoryStr = '<?= $topCategory["sub_category_str"]; ?>';
+			subCategoryStr = <?= json_encode($topCategory["sub_category_str"], JSON_HEX_TAG); ?>;
 			break;
 <?php
 	}
@@ -64,13 +64,13 @@ function showSubCategories(catID) {
 }
 
 $(document).ready(function() {
-	showSubCategories(<?= $topCategories[0]['category_id'] ?>);
+	showSubCategories(<?= isset($topCategories[0]) ? (int) $topCategories[0]['category_id'] : 0 ?>);
 });
 //-->
 </script>
 
 
-<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.5.1/jquery.min.js" type="text/javascript"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.5.1/jquery.min.js" type="text/javascript"></script>
 <script type="text/javascript">
 $(function(){
 $(window).scroll(function(){
@@ -349,13 +349,13 @@ a:visited {
 	<td width="1"><img src="images/index_05.png" width="2" height="94" /></td>
         </tr>
       </table>
-      <?php echo $bannerStr; ?>
+      <?php echo isset($bannerStr) ? $bannerStr : ''; ?>
     </ul>
     </div>
 <script type="text/javascript" src="js/menu.js"></script></div>
 </div>
     
-<?php echo $largeBannerStr; ?>
+<?php echo isset($largeBannerStr) ? $largeBannerStr : ''; ?>
     
 <table width="100%" border="0" cellspacing="0" cellpadding="0">
   <tr>

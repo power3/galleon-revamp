@@ -1,5 +1,5 @@
 <?php
-if (false && extension_loaded('mbstring')) {
+if (extension_loaded('mbstring')) {
 	mb_internal_encoding('UTF-8');
 
 	function utf8_strlen($string) {
@@ -15,7 +15,7 @@ if (false && extension_loaded('mbstring')) {
 	}
 
 	function utf8_substr($string, $offset, $length = null) {
-		if ($length == null) {
+		if ($length === null) {
 			return mb_substr($string, $offset, utf8_strlen($string));
 		} else {
 			return mb_substr($string, $offset, $length);
@@ -43,7 +43,7 @@ if (false && extension_loaded('mbstring')) {
 	}
 
 	function utf8_substr($string, $offset, $length = null) {
-		if ($length == null) {
+		if ($length === null) {
 			return iconv_substr($string, $offset, utf8_strlen($string), 'UTF-8');
 		} else {
 			return iconv_substr($string, $offset, $length, 'UTF-8');
@@ -277,7 +277,7 @@ if (false && extension_loaded('mbstring')) {
 			return false;
 		}
 
-		for ($i = 0; $i < count($unicode); $i++){
+		for ($i = 0; $i < count($unicode); $i++) {
 			if (isset($upper_to_lower[$unicode[$i]])) {
 				$unicode[$i] = $upper_to_lower[$unicode[$i]];
 			}
@@ -513,7 +513,7 @@ if (false && extension_loaded('mbstring')) {
 			return false;
 		}
 
-		for ($i = 0; $i < count($unicode); $i++){
+		for ($i = 0; $i < count($unicode); $i++) {
 			if (isset($lower_to_upper[$unicode[$i]])) {
 				$unicode[$i] = $lower_to_upper[$unicode[$i]];
 			}
@@ -548,7 +548,7 @@ if (false && extension_loaded('mbstring')) {
 				$unicode[] = ((ord($string[$i]) - 248) * pow(64, 4) + (ord($string[$i + 1]) - 128) * pow(64, 3) + (ord($string[$i + 2]) - 128) * pow(64, 2) + (ord($string[$i + 3]) - 128) * pow(64, 1) + (ord($string[$i + 4]) - 128) * pow(64, 0));
 			}
 
-			if ($chr == 252 && $chr == 253) {
+			if ($chr == 252 || $chr == 253) {
 				$unicode[] = ((ord($string[$i]) - 252) * pow(64, 5) + (ord($string[$i + 1]) - 128) * pow(64, 4) + (ord($string[$i + 2]) - 128) * pow(64, 3) + (ord($string[$i + 3]) - 128) * pow(64, 2) + (ord($string[$i + 4]) - 128) * pow(64, 1) + (ord($string[$i + 5]) - 128) * pow(64, 0));
 			}
 		}
@@ -559,8 +559,8 @@ if (false && extension_loaded('mbstring')) {
 	function unicode_to_utf8($unicode) {
 		$string = '';
 
-		for ($i = 0; $i < count($unicode); $i++){
-			if ($unicode[$i] < 128){
+		for ($i = 0; $i < count($unicode); $i++) {
+			if ($unicode[$i] < 128) {
 				$string .= chr($unicode[$i]);
 			}
 
@@ -583,10 +583,8 @@ if (false && extension_loaded('mbstring')) {
 			if ($unicode[$i] >= 67108864 && $unicode[$i] <= 2147483647) {
 				$string .= chr(($unicode[$i] / 1073741824) + 252) . chr((($unicode[$i] / 16777216) % 64) + 128) . chr((($unicode[$i] / 262144) % 64) + 128) . chr(128 + (($unicode[$i] / 4096) % 64)) . chr((($unicode[$i] / 64) % 64) + 128) . chr(($unicode[$i] % 64) + 128);
 			}
-
 		}
 
 		return $string;
 	}
 }
-?>

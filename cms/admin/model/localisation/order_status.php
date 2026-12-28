@@ -1,4 +1,4 @@
-<?php 
+<?php
 class ModelLocalisationOrderStatus extends Model {
 	public function addOrderStatus($data) {
 		foreach ($data['order_status'] as $language_id => $value) {
@@ -12,6 +12,8 @@ class ModelLocalisationOrderStatus extends Model {
 		}
 
 		$this->cache->delete('order_status');
+		
+		return $order_status_id;
 	}
 
 	public function editOrderStatus($order_status_id, $data) {
@@ -40,7 +42,7 @@ class ModelLocalisationOrderStatus extends Model {
 		if ($data) {
 			$sql = "SELECT * FROM " . DB_PREFIX . "order_status WHERE language_id = '" . (int)$this->config->get('config_language_id') . "'";
 
-			$sql .= " ORDER BY name";	
+			$sql .= " ORDER BY name";
 
 			if (isset($data['order']) && ($data['order'] == 'DESC')) {
 				$sql .= " DESC";
@@ -51,14 +53,14 @@ class ModelLocalisationOrderStatus extends Model {
 			if (isset($data['start']) || isset($data['limit'])) {
 				if ($data['start'] < 0) {
 					$data['start'] = 0;
-				}				
+				}
 
 				if ($data['limit'] < 1) {
 					$data['limit'] = 20;
-				}	
+				}
 
 				$sql .= " LIMIT " . (int)$data['start'] . "," . (int)$data['limit'];
-			}	
+			}
 
 			$query = $this->db->query($sql);
 
@@ -72,9 +74,9 @@ class ModelLocalisationOrderStatus extends Model {
 				$order_status_data = $query->rows;
 
 				$this->cache->set('order_status.' . (int)$this->config->get('config_language_id'), $order_status_data);
-			}	
+			}
 
-			return $order_status_data;				
+			return $order_status_data;
 		}
 	}
 
@@ -94,6 +96,5 @@ class ModelLocalisationOrderStatus extends Model {
 		$query = $this->db->query("SELECT COUNT(*) AS total FROM " . DB_PREFIX . "order_status WHERE language_id = '" . (int)$this->config->get('config_language_id') . "'");
 
 		return $query->row['total'];
-	}	
+	}
 }
-?>

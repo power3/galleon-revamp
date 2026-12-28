@@ -1,27 +1,32 @@
 <?php
-// HTTP
-define('HTTP_SERVER', 'http://www.galleon-group.com/cms/');
+// DEVELOPMENT URL
+$dev_scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$dev_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+$dev_base = getenv('DEV_CMS_BASE_URL') ? rtrim(getenv('DEV_CMS_BASE_URL'), '/') . '/' : $dev_scheme . '://' . $dev_host . '/dev/cms/';
 
-// HTTPS
-define('HTTPS_SERVER', 'http://www.galleon-group.com/cms/');
+define('HTTP_SERVER', $dev_base);
+define('HTTPS_SERVER', $dev_base);
 
 // DIR
-define('DIR_APPLICATION', '/home/wwwroot/galleon-group.com/cms/catalog/');
-define('DIR_SYSTEM', '/home/wwwroot/galleon-group.com/cms/system/');
-define('DIR_DATABASE', '/home/wwwroot/galleon-group.com/cms/system/database/');
-define('DIR_LANGUAGE', '/home/wwwroot/galleon-group.com/cms/catalog/language/');
-define('DIR_TEMPLATE', '/home/wwwroot/galleon-group.com/cms/catalog/view/theme/');
-define('DIR_CONFIG', '/home/wwwroot/galleon-group.com/cms/system/config/');
-define('DIR_IMAGE', '/home/wwwroot/galleon-group.com/cms/image/');
-define('DIR_CACHE', '/home/wwwroot/galleon-group.com/cms/system/cache/');
-define('DIR_DOWNLOAD', '/home/wwwroot/galleon-group.com/cms/download/');
-define('DIR_LOGS', '/home/wwwroot/galleon-group.com/cms/system/logs/');
+define('DIR_APPLICATION', __DIR__ . '/catalog/');
+define('DIR_SYSTEM', __DIR__ . '/system/');
+define('DIR_IMAGE', __DIR__ . '/image/');
+define('DIR_STORAGE', dirname(__DIR__) . '/storage/');
+define('DIR_LANGUAGE', DIR_APPLICATION . 'language/');
+define('DIR_TEMPLATE', DIR_APPLICATION . 'view/theme/');
+define('DIR_CONFIG', DIR_SYSTEM . 'config/');
+define('DIR_CACHE', DIR_STORAGE . 'cache/');
+define('DIR_DOWNLOAD', DIR_STORAGE . 'download/');
+define('DIR_LOGS', DIR_STORAGE . 'logs/');
+define('DIR_MODIFICATION', DIR_STORAGE . 'modification/');
+define('DIR_SESSION', DIR_STORAGE . 'session/');
+define('DIR_UPLOAD', DIR_STORAGE . 'upload/');
 
 // DB
-define('DB_DRIVER', 'mysql');
-define('DB_HOSTNAME', 'localhost');
-define('DB_USERNAME', '');
-define('DB_PASSWORD', '');
-define('DB_DATABASE', '');
-define('DB_PREFIX', 'oc_');
-?>
+define('DB_DRIVER', 'mysqli');
+define('DB_HOSTNAME', getenv('DEV_DB_HOSTNAME') ?: '127.0.0.1');
+define('DB_USERNAME', getenv('DEV_DB_USERNAME') ?: 'root');
+define('DB_PASSWORD', getenv('DEV_DB_PASSWORD') ?: '');
+define('DB_DATABASE', getenv('DEV_DB_DATABASE') ?: 'galleon_dev');
+define('DB_PORT', getenv('DEV_DB_PORT') ?: '3306');
+define('DB_PREFIX', getenv('DEV_DB_PREFIX') ?: 'oc_');
