@@ -1,42 +1,33 @@
 <?php
-	$largeBannerStr = 
+	$largeBannerStr =
 		'<div class="banner">' .
 		'	<div class="banner_show" id="banner_show">' .
-		'		<a href="#" target="_blank" class="bannger_inbox"><img src="images/home3.png?ver=1.3" width="2000" height="414"></a>' .
-		'		<a href="#" target="_blank" class="bannger_inbox"><img src="images/home2.png" width="2000" height="414"></a>' .
-		'		<a href="#" target="_blank" class="bannger_inbox"><img src="images/home5.png?ver=1.2" width="2000" height="414"></a>' .
+		'		<a href="about_us.php" class="bannger_inbox"><img src="images/home-sign.webp" width="2000" height="414" alt="About Galleon Group, since 1968" /></a>' .
+		'		<a href="our_products.php?category_id=20" class="bannger_inbox"><img class="coffee-slide" src="images/home-coffee.webp" width="2000" height="414" alt="Browse Coffee Makers" /></a>' .
+		'		<a href="our_products.php?category_id=73" class="bannger_inbox"><img src="images/home-confectionery.webp" width="2000" height="414" alt="Browse Confectionery" /></a>' .
 		'	</div>' .
 		'</div>';
 
 	include_once('includes/application.php');
 	include_once('includes/header.php');
 ?>
-<style type="text/css">
-#wrap {
-        width:100%;
-        height:113px;
-        margin:0 auto;
-        position:relative;
-        text-align: center;
-        float: none;
-        align: center;
-}
-</style>
-        <table width="968" border="0" cellspacing="0" cellpadding="0">
-          <tr>
-            <td width="14">&nbsp;</td>
-            <td width="302"><a href="about_us.php"><img src="images/about_us_box.png?ver=1.2" width="300" height="284" border="0" /></a></td>
-            <td width="16">&nbsp;</td>
-            <td width="27"><a href="our_services.php"><img src="images/service_box.png?ver=1.0" width="300" height="284" border="0" /></a></td>
-            <td width="19">&nbsp;</td>
-            <td width="27"><a href="https://www.facebook.com/pages/galleon" target="_blank"><img src="images/contact_box.png?ver=1.0" width="300" height="284" border="0" /></a></td>
-            <td width="10">&nbsp;</td>
-          </tr>
-          <tr>
-            <td height="31" colspan="7"><p>&nbsp;</p>
-              </td>
-          </tr>
-	 </table>
+<nav class="home-panels" aria-label="Explore Galleon">
+	<a class="home-panel home-company" href="about_us.php">
+		<svg class="home-art" viewBox="0 0 300 150" aria-hidden="true"><use href="images/home-panels.svg#company"></use></svg>
+		<h2>Our Company <svg aria-hidden="true"><use href="images/home-panels.svg#arrow"></use></svg></h2>
+		<p>Founded in 1968, Galleon is a Hong Kong manufacturer and exporter of toys and housewares.</p>
+	</a>
+	<a class="home-panel home-services" href="our_services.php">
+		<svg class="home-art" viewBox="0 0 300 150" aria-hidden="true"><use href="images/home-panels.svg#services"></use></svg>
+		<h2>Our Services <svg aria-hidden="true"><use href="images/home-panels.svg#arrow"></use></svg></h2>
+		<p>We help you develop new products, from research and design to sourcing and production.</p>
+	</a>
+	<a class="home-panel home-social" href="https://www.facebook.com/pages/galleon" target="_blank" rel="noopener noreferrer">
+		<svg class="home-art" viewBox="0 0 300 150" aria-hidden="true"><use href="images/home-panels.svg#social"></use></svg>
+		<h2>Stay Connected <svg aria-hidden="true"><use href="images/home-panels.svg#arrow"></use></svg></h2>
+		<p>Find Galleon Group on Facebook to follow us or share our page with your team.</p>
+	</a>
+</nav>
 <?php
 	include_once('includes/footer.php');
 ?>

@@ -73,11 +73,6 @@ $("#banner_magbox"+rel).show(0);
 }
 });
 });
-$(".bannger_inbox").each(function(e){
-var inboxsize = $(".bannger_inbox").size();
-inboxwimg = $(this).find("img").width();
-$(".bannger_inbox").eq(e).css({"margin-left":(-1)*inboxwimg/2+"px","z-index":inboxsize-e});
-});
 /*
 $(".banner").hover(
 function(){
@@ -112,16 +107,3 @@ height:25
 }	
 });
 })
-
-
-
-
-$(function() {
-
-				$('#carousel ul').carouFredSel({
-					prev: '#prev',
-					next: '#next',
-					scroll: 1000
-				});
-	
-			});

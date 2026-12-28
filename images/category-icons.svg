@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="toys" viewBox="0 0 80 80">
+    <g fill="currentColor">
+      <circle cx="17" cy="20" r="12"/>
+      <circle cx="63" cy="20" r="12"/>
+      <g fill="#ffdab4" stroke="none">
+        <circle cx="17" cy="20" r="6"/>
+        <circle cx="63" cy="20" r="6"/>
+      </g>
+      <path d="M40 11C21 11 10 25 10 42c0 15 13 23 30 23s30-8 30-23C70 25 59 11 40 11Z"/>
+    </g>
+    <g stroke="none" fill="#182d3d">
+      <circle cx="27" cy="34" r="3.3"/>
+      <circle cx="53" cy="34" r="3.3"/>
+      <ellipse cx="40" cy="48" rx="14" ry="11" fill="#fff1d4"/>
+      <path d="M34 43c0-4 12-4 12 0 0 3-4 5-6 5s-6-2-6-5Z"/>
+    </g>
+    <path fill="none" stroke-width="2.3" d="M40 47v3m-6 1q3 4 6-1 3 5 6 1"/>
+    <path fill="#45cfff" d="M40 66 28 61q-5-2-5 3v7q0 5 5 3l12-5 12 5q5 2 5-3v-7q0-5-5-3Z"/>
+    <rect x="35" y="62" width="10" height="11" rx="4" fill="#ffda45"/>
+  </symbol>
+
+  <symbol id="housewares" viewBox="0 0 80 80">
+    <path fill="none" stroke-width="9" d="M21 40V28a20 20 0 0 1 40 0v14"/>
+    <path fill="none" stroke="#61d8fd" d="M21 40V28a20 20 0 0 1 40 0v14"/>
+    <path fill="currentColor" d="M27 34q-4 3-6 7L13 29 4 34l12 21q-1 4-1 7 1 8 10 8h33q10 0 10-10c0-10-5-21-13-26Z"/>
+    <path fill="#fff5dc" d="M23 35q1-9 18-9t18 9Z"/>
+    <path fill="none" stroke-width="6" d="M39 24h4"/>
+    <path fill="none" stroke="#fff" stroke-width="4" d="M31 43q-6 5-6 12"/>
+    <path d="M16 61h51"/>
+  </symbol>
+
+  <symbol id="confectionery" viewBox="0 0 80 80">
+    <g transform="rotate(-32 40 40)">
+      <path fill="#ffda45" d="M24 37 8 27q-4-2-4 3l2 10-2 10q0 5 4 3l16-10m32-6 16-10q4-2 4 3l-2 10 2 10q0 5-4 3L56 43"/>
+      <path fill="none" d="M12 40h8m40 0h8"/>
+      <circle fill="currentColor" cx="40" cy="40" r="21"/>
+      <path fill="#fff" stroke="none" d="M22 32q17 5 21 27l8-3q-5-23-22-32Zm18-11q13 7 18 27a20 20 0 0 0-18-27Z"/>
+      <circle fill="none" cx="40" cy="40" r="21"/>
+    </g>
+  </symbol>
+
+  <symbol id="garments" viewBox="0 0 80 80">
+    <path fill="#fff" d="M29 11h22v17H29z"/>
+    <path fill="currentColor" d="M29 11q11 20 22 0l12 5q3 1 5 5l8 14-14 8-3-6v29q0 4-4 4H25q-4 0-4-4V37l-3 6-14-8 8-14q2-4 5-5Z"/>
+    <path fill="none" stroke-width="2.5" d="M24 14q16 27 32 0M21 62h38M9 29l12 7m38 0 12-7"/>
+    <path fill="#fff8d9" stroke-width="2.5" d="M40 32l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>
+  </symbol>
+
+  <symbol id="gifts" viewBox="0 0 80 80">
+    <path fill="#ffda45" d="M40 26C35 2 13 3 17 17q2 8 23 9C45 2 67 3 63 17q-2 8-23 9Z"/>
+    <g fill="currentColor">
+      <rect x="12" y="32" width="56" height="39" rx="5"/>
+      <rect x="7" y="25" width="66" height="16" rx="4"/>
+    </g>
+    <path fill="#ffda45" d="M33 25h14v46H33z"/>
+    <path stroke="#fff" d="M15 32h8m-3 18v8"/>
+  </symbol>
+
+  <symbol id="sports" viewBox="0 0 80 80">
+    <g transform="rotate(14 40 40)">
+      <circle cx="40" cy="40" r="33" fill="#fff"/>
+      <g fill="currentColor">
+        <path d="M40 26 54 36l-5 16H31l-5-16Z"/>
+        <path d="M27 10q13-6 26 0l-13 6Zm43 16q5 11 2 23l-9-13ZM8 49q-3-12 2-23l7 10Zm6 11 10 1 4 10q-9-4-14-11Zm52 0L56 61l-4 10q9-4 14-11Z"/>
+      </g>
+      <path fill="none" d="M40 16v10M17 36h9m28 0h9M31 52l-7 9m25-9 7 9"/>
+    </g>
+  </symbol>
+
+  <symbol id="stationery" viewBox="0 0 80 80">
+    <g transform="rotate(40 40 40)">
+      <path fill="#ff89ac" d="M27 19v-9q0-6 6-6h14q6 0 6 6v9Z"/>
+      <path fill="currentColor" d="M27 19h26v37H27z"/>
+      <path fill="#fff" d="M27 16h26v8H27z"/>
+      <path fill="#ffe0aa" d="M27 56l13 21 13-21-7-4-6 4-6-4Z"/>
+      <path d="M34 52V24m12 28V24"/>
+      <path fill="#182d3d" d="M35 69h10l-5 8Z"/>
+    </g>
+  </symbol>
+
+  <symbol id="raw-materials" viewBox="0 0 80 80">
+    <path fill="#ffdf8e" d="M6 53 40 37l34 16-34 17Z"/>
+    <path fill="#ffbe6a" d="M6 40 40 24l34 16-34 17Z"/>
+    <path fill="currentColor" d="M6 27 40 10l34 17-34 17Z"/>
+    <path fill="none" stroke="#fff" d="m22 26 17-8"/>
+  </symbol>
+</svg>

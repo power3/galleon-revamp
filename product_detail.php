@@ -1,6 +1,7 @@
 <?php
         require_once('includes/application.php');
         require_once('includes/catalog.php');
+        require_once('includes/theme.php');
 
         $productID = isset($_GET['product_id']) ? (int) $_GET['product_id'] : 0;
         $productDetail = getProductDetail($productID);
@@ -12,9 +13,15 @@
 
 	$categoryTree = getCategoryTree($productDetail['category_id']);
 
-	$bannerStr = '<div id="opbanner"></div>';
+	$bannerStr = PRODUCTS_BANNER;
 
 	include_once('includes/header.php');
+	if (CATEGORY_PREVIEW) {
+		$selected = previewSelection($topCategories, $categoryTree, '');
+		if ($selected !== null && !isset($topCategories[$selected]['category_id'])) {
+			array_unshift($categoryTree, $topCategories[$selected]);
+		}
+	}
 ?>
                 <table width="90%" border="0" cellspacing="0" cellpadding="0">
                   <tr>
@@ -23,7 +30,7 @@
 				for($t = 0; $t < count($categoryTree); $t++) {
                                         if($t > 0)
                                                 echo " / ";
-					echo '<a href="our_products.php?category_id=' . $categoryTree[$t]['category_id'] . '">' . $categoryTree[$t]['category_name'] . '</a>';
+					echo '<a href="' . categoryLink($categoryTree[$t]) . '">' . $categoryTree[$t]['category_name'] . '</a>';
                                 }
 			?>
 			</p>

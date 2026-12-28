@@ -10,13 +10,15 @@ img{ border:none;}
 /*banner*/
 .none{ display:none;}
 .banner{
+	width:100%;
 	min-width:968px;
+	max-width:2000px;
 	height:414px;
 	position:relative;
 	margin:0 auto;
 	overflow:hidden;
 	z-index:1;
-	background-color: #111111;
+	background-color: #fffaf0;
 }
 .banner_show{
 	width:100%;
@@ -27,9 +29,20 @@ img{ border:none;}
 }
 .bannger_inbox{
 	position:absolute;
-	left:50%;
-	top:0;
-	z-index: 2;
+	inset:0;
+}
+.bannger_inbox:not(:first-child){
+	display:none;
+}
+.bannger_inbox img{
+	display:block;
+	width:100%;
+	height:100%;
+	object-fit:cover;
+}
+/* Keep the cup and coffee maker together on the narrowest desktop crop. */
+.bannger_inbox .coffee-slide{
+	object-position:32% center;
 }
 
 /*翻页*/

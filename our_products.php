@@ -1,342 +1,97 @@
 <?php
 	require_once('includes/application.php');
 	require_once('includes/catalog.php');
+	require_once('includes/theme.php');
 
 	$categoryID = isset($_GET['category_id']) ? (int) $_GET['category_id'] : 0;
 
 	$categoryTree = getCategoryTree($categoryID);
-	$categories = getCategories($categoryID);
-	$products = getProducts($categoryID);
+	$previewRoot = CATEGORY_PREVIEW && !$categoryID;
+	$categories = $previewRoot ? [] : getCategories($categoryID);
+	$products = $previewRoot ? [] : getProducts($categoryID);
 
-	$bannerStr = '<div id="opbanner"></div>';
+	$bannerStr = PRODUCTS_BANNER;
 
 	include_once('includes/header.php');
+
+	if (CATEGORY_PREVIEW) {
+		$selected = previewSelection($topCategories, $categoryTree, $previewRoot ? ($_GET['section'] ?? '') : '');
+		$section = $topCategories[$selected] ?? null;
+		if ($section && !isset($section['category_id'])) {
+			array_unshift($categoryTree, $section);
+			if ($previewRoot) {
+				$categories = $section['sub_categories'];
+			}
+		}
+	} else {
+		$selected = array_search($categoryTree[0]['category_id'] ?? 0, array_column($topCategories, 'category_id'));
+	}
+	$productAccent = categoryAccent((int) $selected);
 ?>
-                <table width="90%" border="0" cellspacing="0" cellpadding="0">
-                  <tr>
-                    <td align="center" valign="top"><p align="justify" class="style2 tree">
-			<?php
-				for($t = 0; $t < count($categoryTree); $t++) {
-					if($t > 0)
-						echo " / ";
-					echo '<a href="our_products.php?category_id=' . $categoryTree[$t]['category_id'] . '">' . $categoryTree[$t]['category_name'] . '</a>';
-				}
-			?>
-			</p>
-                    </td>
-                  </tr>
-                </table>
-                <table width="90%" border="0" align="center" cellpadding="10" cellspacing="10">
-		<?php
-			$i = 0;
-			for($c = 0; $c < count($categories); $c++, $i++) {
-				$category = $categories[$c];
+	<?php if (CATEGORY_PREVIEW) { ?>
+	<nav class="category-strip<?php if ($section) echo ' compact'; ?>" aria-label="Product categories">
+		<?php foreach ($topCategories as $position => $item) { ?>
+		<a href="<?php echo categoryLink($item); ?>" style="--accent: <?php echo categoryAccent($position); ?>"<?php if ($selected === $position) echo ' aria-current="true"'; ?>>
+			<?php echo previewIcon($item['icon']); ?>
+			<span><?php echo $item['category_name']; ?></span>
+		</a>
+		<?php } ?>
+	</nav>
+	<?php } ?>
 
-				if($i % 2 == 0) {
-		?>
-                	<tr>
-		<?php
-				}
-		?>
-                    <td width="50%">
-			<div align="center">
-                      <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E" style="width: 115px; height: 115px">
-                                      <tr>
-                                        <td><a href="our_products.php?category_id=<?php echo $category['category_id']; ?>"><img src="cms/image/<?php echo $category['image'] != '' ? $category['image'] : 'catalog/categories/default.jpg'; ?>" style="max-width: 113px; max-height: 113px" border="0" /></a></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11"><?php echo $category['category_name']; ?></span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="our_products.php?category_id=<?php echo $category['category_id']; ?>" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image27','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image27" width="122" height="26" border="0" id="Image27" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-		<?php
-				if($i % 2 == 1) {
-		?>
-			</tr>
-		<?php
-				}
-			}
+	<?php if($categoryTree) { ?>
+	<div class="crumbs">
+	<?php if (CATEGORY_PREVIEW) { ?><a href="our_products.php">Our Products</a> / <?php } ?>
+	<?php
+		foreach($categoryTree as $t=>$crumb) {
+			if($t > 0)
+				echo " / ";
+			echo '<a href="' . categoryLink($crumb) . '">' . $crumb['category_name'] . '</a>';
+		}
+	?>
+	</div>
+	<?php } ?>
 
-			for($p = 0; $p < count($products); $p++, $i++) {
-				$product = $products[$p];
+	<?php if ($previewRoot && isset($section['intro'])) { ?>
+	<section class="category-feature" style="--accent: <?php echo $productAccent; ?>">
+		<?php echo previewIcon($section['icon']); ?>
+		<div>
+			<h2><?php echo $section['category_name']; ?></h2>
+			<p><?php echo $section['intro']; ?></p>
+			<a class="category-action" href="mailto:galleon@hkstar.com?subject=<?php echo rawurlencode('Enquiry: ' . $section['category_name']); ?>">Enquire</a>
+		</div>
+	</section>
+	<?php } elseif ($previewRoot && count($categories) === 1) { ?>
+	<a class="category-feature" style="--accent: <?php echo $productAccent; ?>" href="<?php echo categoryLink($categories[0]); ?>">
+		<img src="cms/image/<?php echo $categories[0]['image']; ?>" alt="" />
+		<div>
+			<h2><?php echo $categories[0]['category_name']; ?></h2>
+			<span class="category-action">View products</span>
+		</div>
+	</a>
+	<?php } elseif ($categories) { ?>
+	<div class="tiles <?php echo count($categories) > 3 ? 'cols-4' : 'cols-3'; ?>">
+	<?php foreach($categories as $position=>$category) { ?>
+		<a class="tile category" style="--accent: <?php echo categoryAccent($position); ?>" href="our_products.php?category_id=<?php echo $category['category_id']; ?>">
+			<span class="tile-window"><img src="cms/image/<?php echo $category['image'] != '' ? $category['image'] : 'catalog/categories/default.jpg'; ?>" alt="" /></span>
+			<span class="tile-name"><?php echo $category['category_name']; ?></span>
+			<span class="tile-more">More</span>
+		</a>
+	<?php } ?>
+	</div>
+	<?php } ?>
 
-				if($i % 2 == 0) {
-		?>
-                	<tr>
-		<?php
-				}
-		?>
-                    <td width="50%">
-			<div align="center">
-                        <table width="220%" border="0" cellpadding="0" cellspacing="0" bordercolor="#999999">
-                        </table>
-                      <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E" style="width: 115px; height: 115px">
-                                      <tr>
-                                        <td align="center"><a href="product_detail.php?product_id=<?php echo $product['product_id']; ?>"><img src="cms/image/<?php echo $product['image'] != '' ? $product['image'] : 'catalog/products/default.jpg'; ?>" style="max-width: 113px; max-height: 113px" border="0" /></a></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11"><?php echo $product['name']; ?></span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="product_detail.php?product_id=<?php echo $product['product_id']; ?>" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image27','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image27" width="122" height="26" border="0" id="Image27" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-		<?php
-				if($i % 2 == 1) {
-		?>
-			</tr>
-		<?php
-				}
-			}
-
-			if($i % 2 == 1) {
-		?>
-			    <td width="50%">&nbsp;</td>
-			</tr>
-		<?php
-			}
-		?>
-<!--
-                    <td width="51%"><div align="center">
-                        <table width="100%" border="0" cellpadding="0" cellspacing="0" bordercolor="#999999">
-                        </table>
-                      <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image25','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image25" width="122" height="26" border="0" id="Image25" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                  </tr>
-                  <tr>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image26','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image26" width="122" height="26" border="0" id="Image26" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image28','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image28" width="122" height="26" border="0" id="Image28" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                  </tr>
-                  <tr>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image29','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image29" width="122" height="26" border="0" id="Image29" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image210','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image210" width="122" height="26" border="0" id="Image210" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                  </tr>
-                  <tr>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image211','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image211" width="122" height="26" border="0" id="Image211" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image212','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image212" width="122" height="26" border="0" id="Image212" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                  </tr>
-                  <tr>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image213','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image213" width="122" height="26" border="0" id="Image213" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image214','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image214" width="122" height="26" border="0" id="Image214" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                  </tr>
-                  <tr>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image215','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image215" width="122" height="26" border="0" id="Image215" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                    <td><div align="center">
-                        <table width="100%" border="1" cellspacing="0" cellpadding="3">
-                          <tr>
-                            <td><table width="100%" border="0" cellspacing="5" cellpadding="3">
-                                <tr>
-                                  <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E">
-                                      <tr>
-                                        <td><img src="images/pic1.jpg" width="113" height="113" /></td>
-                                      </tr>
-                                  </table></td>
-                                  <td width="94%" height="92" valign="top"><div align="left"><span class="style11">Matix T50X Treadmill</span></div></td>
-                                </tr>
-                                <tr>
-                                  <td><div align="right"><a href="#" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image216','','images/more2.jpg',1)"><img src="images/more1.jpg" name="Image216" width="122" height="26" border="0" id="Image216" /></a></div></td>
-                                </tr>
-                            </table></td>
-                          </tr>
-                        </table>
-                    </div></td>
-                  </tr>
--->
-                </table>
+	<?php if($products) { ?>
+	<div class="tiles cols-4">
+	<?php foreach($products as $product) { ?>
+		<a class="tile product" style="--accent: <?php echo $productAccent; ?>" href="product_detail.php?product_id=<?php echo $product['product_id']; ?>">
+			<span class="tile-window"><img src="cms/image/<?php echo $product['image'] != '' ? $product['image'] : 'catalog/products/default.jpg'; ?>" alt="" loading="lazy" /></span>
+			<span class="tile-name"><?php echo $product['name']; ?></span>
+			<span class="tile-more">More</span>
+		</a>
+	<?php } ?>
+	</div>
+	<?php } ?>
 <?php
 	include_once('includes/footer.php');
 ?>
