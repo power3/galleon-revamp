@@ -5,7 +5,9 @@ Parallel upgrade of the Galleon site to OpenCart `3.0.3.9`. `www/` stays untouch
 - Storefront: the custom PHP pages in `dev/`
 - CMS and admin: `dev/cms/`
 - Migration: `dev/migration/migrate_oc_core.php`
-- Writable: `dev/storage/`, `dev/cache/`, `dev/cms/image/`
+- Writable: `dev/storage/` (not `storage/vendor/`), `dev/cache/`, `dev/cms/image/`
+- On the server PHP runs as `www-data`: give these folders group `www-data` and mode `2775`. Git does not carry `cache/` or the `storage/` subfolders, so create `cache/` and `storage/{cache,logs,session,upload,download,modification,backup,marketplace}`.
+- When packaging, do not exclude folders by the name `cache`: `cms/system/library/cache/` is code.
 
 Git history for this folder is kept outside the web root, in `../dev.git`. It has no remote.
 
