@@ -59,7 +59,7 @@ php migration/migrate_oc_core.php
 
 `DEV_MIG_SRC_HOST`, `DEV_MIG_SRC_PORT` and `DEV_MIG_SRC_PREFIX` are also supported.
 
-- It **replaces** the target catalog, language and SEO URL tables. Admin edits made to them in `dev` are lost on a re-run.
+- It **replaces** the target catalog (including manufacturers, attributes, options, specials and reward points, which removes the installer's demo rows), language and SEO URL tables. Admin edits made to them in `dev` are lost on a re-run.
 - Data is staged first; the live tables are swapped only after all row counts match.
 - It rewrites the `image` columns from `data/` to `catalog/`, widens columns that are too narrow for legacy data (`upc`), and sets the upload limit to 4 MB. Links inside description text are not rewritten; the script reports how many there are.
 - Exit code 1 means the target is unchanged. Exit code 2 means the new data is in place but a clean-up step failed.
@@ -71,12 +71,17 @@ php migration/migrate_oc_core.php
 
 Apache 2.4: the `.htaccess` files block private paths (needs `AllowOverride All`).
 
-**nginx ignores `.htaccess`.** Add these above the PHP `location` block, adjusting `/dev` to your layout. This snippet has not been tested.
+**nginx ignores `.htaccess`**, and on HestiaCP it serves static files (`.txt`, `.json` and others) itself. Use `^~` prefix locations, which win over those regex rules. This is for `dev/` as the document root:
 
 ```nginx
-location ~* ^/dev/(storage|migration|cms/system|cms/install)/ { deny all; }
-location ~* ^/dev/.*(/\.git|\.(md|log|bak|sql|ini)$) { deny all; }
+location ^~ /storage/     { deny all; }
+location ^~ /migration/   { deny all; }
+location ^~ /cms/system/  { deny all; }
+location ^~ /cms/install/ { deny all; }
+location = /README-upgrade.md { deny all; }
 ```
+
+On HestiaCP put them in `conf/web/<domain>/nginx.conf_dev` and `nginx.ssl.conf_dev`.
 
 ## Smoke test
 

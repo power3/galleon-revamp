@@ -96,8 +96,13 @@ function transform_row(string $suffix, array $row, array $dst_columns): array {
 	}
 
 	// OpenCart 3 keeps uploads under image/catalog/ instead of image/data/.
-	if (isset($row['image']) && in_array($suffix, array('category', 'product', 'product_image'), true)) {
+	if (isset($row['image']) && in_array($suffix, array('category', 'product', 'product_image', 'manufacturer', 'option_value'), true)) {
 		$row['image'] = preg_replace('#^data/#', 'catalog/', $row['image']);
+	}
+
+	// Renamed in OpenCart 2.
+	if ($suffix === 'product_option' && isset($dst_columns['value']) && array_key_exists('option_value', $row)) {
+		$row['value'] = $row['option_value'];
 	}
 
 	// The storefront relies on language_id 1 = English; OpenCart 3 knows it as en-gb.
@@ -156,6 +161,33 @@ $required = array(
 	'product_to_store'
 );
 
+// Data hanging off products and categories. The OpenCart installer ships demo rows in these,
+// keyed by IDs that real products also use, so they are replaced even when the legacy table is empty.
+$related = array(
+	'manufacturer',
+	'manufacturer_to_store',
+	'attribute',
+	'attribute_description',
+	'attribute_group',
+	'attribute_group_description',
+	'option',
+	'option_description',
+	'option_value',
+	'option_value_description',
+	'product_attribute',
+	'product_option',
+	'product_option_value',
+	'product_discount',
+	'product_special',
+	'product_reward',
+	'product_related',
+	'product_filter',
+	'product_to_download',
+	'product_to_layout',
+	'category_filter',
+	'category_to_layout'
+);
+
 $staged = array(); // destination table => staging table
 $counts = array();
 $target = null;
@@ -200,17 +232,31 @@ try {
 		throw new RuntimeException('Missing tables: ' . implode(', ', $missing));
 	}
 
-	foreach ($required as $suffix) {
+	$tables = $required;
+
+	foreach ($related as $suffix) {
+		if (table_exists($target, $dst_prefix . $suffix)) {
+			$tables[] = $suffix;
+		}
+	}
+
+	foreach ($tables as $suffix) {
 		$src_table = $src_prefix . $suffix;
 		$dst_table = $dst_prefix . $suffix;
 		$staging = $dst_prefix . '_mig_' . $suffix;
 
-		$src_columns = columns_for($source, $src_table);
 		$dst_columns = columns_for($target, $dst_table);
 
 		$target->query('DROP TABLE IF EXISTS ' . quote_identifier($staging));
 		$target->query('CREATE TABLE ' . quote_identifier($staging) . ' LIKE ' . quote_identifier($dst_table));
 		$staged[$dst_table] = $staging;
+
+		if (!table_exists($source, $src_table)) {
+			echo "NOTE {$dst_table}: no legacy table, left empty\n";
+			continue;
+		}
+
+		$src_columns = columns_for($source, $src_table);
 		widen_columns($target, $staging, $src_columns, $dst_columns);
 
 		$columns = array_keys(array_intersect_key($dst_columns, $src_columns));
@@ -219,7 +265,14 @@ try {
 			$columns[] = 'meta_title';
 		}
 
-		$dropped = array_keys(array_diff_key($src_columns, $dst_columns));
+		$renamed = array();
+
+		if ($suffix === 'product_option' && isset($dst_columns['value'], $src_columns['option_value'])) {
+			$columns[] = 'value';
+			$renamed['option_value'] = true;
+		}
+
+		$dropped = array_keys(array_diff_key($src_columns, $dst_columns, $renamed));
 
 		if ($dropped) {
 			echo "NOTE {$src_table}: columns with no target, not copied: " . implode(', ', $dropped) . "\n";
@@ -262,7 +315,7 @@ try {
 		}
 	}
 
-	$handled = $required;
+	$handled = $tables;
 
 	if (isset($counts['seo_url'])) {
 		$handled[] = 'url_alias';
