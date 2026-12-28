@@ -1,108 +1,99 @@
 # Dev OpenCart Upgrade Runbook
 
-This directory contains a parallel upgrade target for OpenCart `3.0.3.9`.
+Parallel upgrade of the Galleon site to OpenCart `3.0.3.9`. `www/` stays untouched.
 
-## What was created
+- Storefront: the custom PHP pages in `dev/`
+- CMS and admin: `dev/cms/`
+- Migration: `dev/migration/migrate_oc_core.php`
+- Writable: `dev/storage/`, `dev/cache/`, `dev/cms/image/`
 
-- Fresh OpenCart core in `dev/cms/` (independent from `www/cms/`).
-- Dev-only OpenCart configs:
-  - `dev/cms/config.php`
-  - `dev/cms/admin/config.php`
-- Migrated custom storefront integration under `dev/` (copied from `www/`, excluding `www/cms/`).
-- Data migration script:
-  - `dev/migration/migrate_oc_core.php`
+Git history for this folder is kept outside the web root, in `../dev.git`. It has no remote.
 
-## Customization mapping
+## Environment variables
 
-- **PDF upload/file manager support**
-  - Legacy source: `www/cms/vqmod/xml/pdf_upload.xml`
-  - Ported to:
-    - `dev/cms/admin/controller/common/filemanager.php`
-    - `dev/cms/image/catalog/pdf_icon.png`
+| Variable | Default |
+| --- | --- |
+| `DEV_DB_HOSTNAME` | `127.0.0.1` |
+| `DEV_DB_PORT` | `3306` |
+| `DEV_DB_USERNAME` | `root` |
+| `DEV_DB_PASSWORD` | empty |
+| `DEV_DB_DATABASE` | `galleon_dev` |
+| `DEV_DB_PREFIX` | `oc_` |
+| `DEV_CMS_BASE_URL` | built from the request host + `/dev/cms/` |
+| `DEV_CMS_ADMIN_URL` | `<base>admin/` |
 
-- **Product form simplification / labels**
-  - Legacy source: `www/cms/admin/view/template/catalog/product_form.tpl`
-  - Ported to:
-    - `dev/cms/admin/view/template/catalog/product_form.twig`
-    - `dev/cms/admin/controller/catalog/product.php`
-    - `dev/cms/admin/language/en-gb/catalog/product.php`
+Always set `DEV_CMS_BASE_URL` on a real server, so links are not built from the request's `Host` header. It is required if a dev subdomain points straight at `dev/`, for example `https://dev.example.com/cms/`.
 
-- **Custom storefront DB integration**
-  - Legacy source: `www/includes/catalog.php`, `www/includes/db_config.php`
-  - Ported to:
-    - `dev/includes/catalog.php` (DB prefix-aware)
-    - `dev/includes/db_config.php` (dev env aware)
+With PHP-FPM, pass these as `fastcgi_param` or pool `env[...]` entries.
 
-## Required environment variables
+## First-time setup
 
-Set these in your dev vhost, shell, or process manager:
-
-- `DEV_DB_HOSTNAME` (default `127.0.0.1`)
-- `DEV_DB_PORT` (default `3306`)
-- `DEV_DB_USERNAME` (default `root`)
-- `DEV_DB_PASSWORD` (default empty)
-- `DEV_DB_DATABASE` (default `galleon_dev`)
-- `DEV_DB_PREFIX` (default `oc_`)
-
-Optional URL overrides:
-
-- `DEV_CMS_BASE_URL` (example `https://dev.yourdomain.com/cms/`)
-- `DEV_CMS_ADMIN_URL` (example `https://dev.yourdomain.com/cms/admin/`)
-
-## Storage and writable paths
-
-OpenCart is configured to use:
-
-- `dev/storage/cache`
-- `dev/storage/download`
-- `dev/storage/logs`
-- `dev/storage/modification`
-- `dev/storage/session`
-- `dev/storage/upload`
-- `dev/storage/vendor`
-
-Ensure your web user can write to `dev/storage/` and `dev/cache/`.
-
-## Data migration steps
-
-1. Prepare source and target databases.
-2. Run migration:
+1. Create an empty database.
+2. Install the OpenCart 3 schema. **The installer overwrites both `config.php` files**, so keep copies and restore them.
 
 ```bash
-DEV_MIG_SRC_HOST=127.0.0.1 \
-DEV_MIG_SRC_PORT=3306 \
-DEV_MIG_SRC_USER=root \
-DEV_MIG_SRC_PASS='' \
-DEV_MIG_SRC_DB=legacy_database_name \
-DEV_MIG_SRC_PREFIX=oc_ \
-DEV_DB_HOSTNAME=127.0.0.1 \
-DEV_DB_PORT=3306 \
-DEV_DB_USERNAME=root \
-DEV_DB_PASSWORD='' \
-DEV_DB_DATABASE=galleon_dev \
-DEV_DB_PREFIX=oc_ \
-php dev/migration/migrate_oc_core.php
+cp cms/config.php /tmp/config.catalog.php
+cp cms/admin/config.php /tmp/config.admin.php
+
+php cms/install/cli_install.php install \
+  --db_hostname 127.0.0.1 --db_username USER --db_password 'PASS' \
+  --db_database galleon_dev --db_driver mysqli --db_port 3306 \
+  --username ADMIN_USER --password 'ADMIN_PASSWORD' --email you@example.com \
+  --http_server https://dev.example.com/cms/
+
+cp /tmp/config.catalog.php cms/config.php
+cp /tmp/config.admin.php cms/admin/config.php
 ```
 
-3. Review reconciliation summary printed by the script.
+3. Delete `cms/install/`.
+4. Run the migration.
 
-## Smoke test checklist
+## Data migration
 
-1. Frontend custom pages:
-   - `/dev/`
-   - `/dev/our_products.php`
-   - `/dev/product_detail.php?product_id=<id>`
-2. OpenCart catalog/admin:
-   - `/dev/cms/`
-   - `/dev/cms/admin/`
-3. Admin product edit:
-   - PDF files visible/selectable in image manager.
-   - Product form shows simplified tabs (`General`, `Data`, `Image`).
-4. Confirm table prefix behavior:
-   - `dev/includes/catalog.php` uses `DB_PREFIX` dynamically.
+```bash
+DEV_MIG_SRC_DB=legacy_database_name \
+DEV_MIG_SRC_USER=USER DEV_MIG_SRC_PASS='PASS' \
+DEV_DB_USERNAME=USER DEV_DB_PASSWORD='PASS' \
+php migration/migrate_oc_core.php
+```
 
-## Current verification status
+`DEV_MIG_SRC_HOST`, `DEV_MIG_SRC_PORT` and `DEV_MIG_SRC_PREFIX` are also supported.
 
-- PHP lint checks pass for all modified PHP files.
-- Local HTTP smoke check returns `200` for `/dev/`, `/dev/cms/`, `/dev/cms/admin/`.
-- Runtime DB connection errors are expected until valid `DEV_DB_*` values and database are available.
+- It **replaces** the target catalog, language and SEO URL tables. Admin edits made to them in `dev` are lost on a re-run.
+- Data is staged first; the live tables are swapped only after all row counts match.
+- It rewrites the `image` columns from `data/` to `catalog/`, widens columns that are too narrow for legacy data (`upc`), and sets the upload limit to 4 MB. Links inside description text are not rewritten; the script reports how many there are.
+- Exit code 1 means the target is unchanged. Exit code 2 means the new data is in place but a clean-up step failed.
+- It does not migrate users, settings or other tables. It lists the source tables with data that it skipped: read that list.
+
+`cms/image/catalog/` holds a copy of the legacy `www/cms/image/data/` taken at upgrade time. Copy over anything uploaded to the live site since then before cutover.
+
+## Web server
+
+Apache 2.4: the `.htaccess` files block private paths (needs `AllowOverride All`).
+
+**nginx ignores `.htaccess`.** Add these above the PHP `location` block, adjusting `/dev` to your layout. This snippet has not been tested.
+
+```nginx
+location ~* ^/dev/(storage|migration|cms/system|cms/install)/ { deny all; }
+location ~* ^/dev/.*(/\.git|\.(md|log|bak|sql|ini)$) { deny all; }
+```
+
+## Smoke test
+
+1. `/dev/`, `/dev/our_products.php`, `/dev/product_detail.php?product_id=<id>`, in both languages.
+2. `/dev/cms/admin/`: log in, edit and save a product, and check that both language tabs, images and PDFs are still there.
+3. `/dev/storage/logs/error.log`, `/dev/README-upgrade.md`, `/dev/migration/migrate_oc_core.php` and `/dev/cms/install/opencart.sql` must return 403 (404 once `install/` is deleted).
+
+The storefront menu is cached in `cache/` and refreshes every 5 minutes.
+
+## Verification status
+
+Checked on PHP 8.1 / Apache / MySQL 5.7 with the real legacy schema and **made-up rows**: install, migration (including re-run and a forced failure), storefront pages in both languages, admin login, product save and PDF upload. Not yet run against real legacy data, on the production PHP and MySQL versions, or behind nginx.
+
+## Known issues
+
+- Credentials for the legacy database are in the `www` git history. Change them if still in use.
+- There are no Chinese banner graphics; `images_tc` points to the English ones.
+- The legacy carousel script fails (`carouFredSel is not a function`) because jQuery is loaded three times.
+- The CMS has no Chinese language pack; Chinese is only used for product and category text.
+- The storefront design is unchanged from the legacy site.

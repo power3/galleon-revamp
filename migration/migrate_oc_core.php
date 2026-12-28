@@ -1,6 +1,11 @@
 <?php
 /**
- * Repeatable OpenCart data migration for dev schema.
+ * Repeatable OpenCart 1.5 -> 3.0 data migration for the dev schema.
+ *
+ * Rows are loaded into staging tables first. The live target tables are only
+ * swapped out, in one atomic RENAME, after every row count has matched, so a
+ * failed run leaves the target as it was. A successful run REPLACES the target
+ * catalog and language tables.
  *
  * Usage:
  *   DEV_MIG_SRC_HOST=127.0.0.1 DEV_MIG_SRC_USER=root DEV_MIG_SRC_PASS='' DEV_MIG_SRC_DB=legacy_db \
@@ -10,7 +15,14 @@
 
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+	http_response_code(403);
+	exit;
+}
+
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+const PDF_MAX_BYTES = 4000000; // Legacy vqmod limit.
 
 function env_or(string $key, string $default): string {
 	$value = getenv($key);
@@ -23,6 +35,10 @@ function connect_db(string $host, string $user, string $pass, string $db, int $p
 	return $conn;
 }
 
+function quote_identifier(string $name): string {
+	return '`' . str_replace('`', '``', $name) . '`';
+}
+
 function table_exists(mysqli $db, string $table): bool {
 	$stmt = $db->prepare('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ? LIMIT 1');
 	$stmt->bind_param('s', $table);
@@ -33,34 +49,93 @@ function table_exists(mysqli $db, string $table): bool {
 	return $exists;
 }
 
+/** Column definitions from SHOW COLUMNS, keyed by column name. */
 function columns_for(mysqli $db, string $table): array {
 	$columns = array();
-	$result = $db->query("SHOW COLUMNS FROM `{$table}`");
 
-	while ($row = $result->fetch_assoc()) {
-		$columns[] = $row['Field'];
+	foreach ($db->query('SHOW COLUMNS FROM ' . quote_identifier($table)) as $row) {
+		$columns[$row['Field']] = $row;
 	}
 
-	$result->free();
 	return $columns;
 }
 
-function quote_identifier(string $column): string {
-	return '`' . str_replace('`', '``', $column) . '`';
+function row_count(mysqli $db, string $table): int {
+	return (int) $db->query('SELECT COUNT(*) AS c FROM ' . quote_identifier($table))->fetch_assoc()['c'];
 }
 
-$src_host = env_or('DEV_MIG_SRC_HOST', '127.0.0.1');
-$src_user = env_or('DEV_MIG_SRC_USER', 'root');
-$src_pass = env_or('DEV_MIG_SRC_PASS', '');
-$src_db = env_or('DEV_MIG_SRC_DB', '');
-$src_port = (int) env_or('DEV_MIG_SRC_PORT', '3306');
-$src_prefix = env_or('DEV_MIG_SRC_PREFIX', 'oc_');
+/** Identifies the schema a connection points at, independent of how the host was spelled. */
+function schema_identity(mysqli $db): string {
+	return implode('|', $db->query('SELECT @@hostname, @@port, @@datadir, DATABASE()')->fetch_row());
+}
 
-$dst_host = env_or('DEV_DB_HOSTNAME', '127.0.0.1');
-$dst_user = env_or('DEV_DB_USERNAME', 'root');
-$dst_pass = env_or('DEV_DB_PASSWORD', '');
-$dst_db = env_or('DEV_DB_DATABASE', 'galleon_dev');
-$dst_port = (int) env_or('DEV_DB_PORT', '3306');
+/** Widen staging VARCHARs that are narrower than the source, e.g. upc 24 -> 12. */
+function widen_columns(mysqli $db, string $table, array $src_columns, array $dst_columns): void {
+	foreach ($dst_columns as $name => $dst) {
+		if (!isset($src_columns[$name])
+			|| !preg_match('/^varchar\((\d+)\)/i', $src_columns[$name]['Type'], $src_len)
+			|| !preg_match('/^varchar\((\d+)\)/i', $dst['Type'], $dst_len)
+			|| (int) $src_len[1] <= (int) $dst_len[1]) {
+			continue;
+		}
+
+		$definition = 'varchar(' . (int) $src_len[1] . ')' . ($dst['Null'] === 'NO' ? ' NOT NULL' : ' NULL');
+
+		if ($dst['Default'] !== null) {
+			$definition .= " DEFAULT '" . $db->real_escape_string($dst['Default']) . "'";
+		}
+
+		$db->query('ALTER TABLE ' . quote_identifier($table) . ' MODIFY ' . quote_identifier($name) . ' ' . $definition);
+		echo "WIDENED {$name} to varchar({$src_len[1]}) to fit legacy data\n";
+	}
+}
+
+function transform_row(string $suffix, array $row, array $dst_columns): array {
+	if (isset($dst_columns['meta_title']) && !isset($row['meta_title'])) {
+		$row['meta_title'] = $row['name'];
+	}
+
+	// OpenCart 3 keeps uploads under image/catalog/ instead of image/data/.
+	if (isset($row['image']) && in_array($suffix, array('category', 'product', 'product_image'), true)) {
+		$row['image'] = preg_replace('#^data/#', 'catalog/', $row['image']);
+	}
+
+	// The storefront relies on language_id 1 = English; OpenCart 3 knows it as en-gb.
+	if ($suffix === 'language' && (int) $row['language_id'] === 1) {
+		if (stripos($row['code'], 'en') !== 0) {
+			throw new RuntimeException("Legacy language_id 1 is '{$row['code']}', expected English.");
+		}
+
+		$row['code'] = 'en-gb';
+		$row['image'] = 'gb.png';
+	}
+
+	return $row;
+}
+
+function insert_rows(mysqli $db, string $table, array $columns, iterable $rows): void {
+	$sql = 'INSERT INTO ' . quote_identifier($table)
+		. ' (' . implode(', ', array_map('quote_identifier', $columns)) . ')'
+		. ' VALUES (' . implode(', ', array_fill(0, count($columns), '?')) . ')';
+	$stmt = $db->prepare($sql);
+	$types = str_repeat('s', count($columns));
+
+	foreach ($rows as $row) {
+		$values = array();
+
+		foreach ($columns as $column) {
+			$values[] = $row[$column];
+		}
+
+		$stmt->bind_param($types, ...$values);
+		$stmt->execute();
+	}
+
+	$stmt->close();
+}
+
+$src_db = env_or('DEV_MIG_SRC_DB', '');
+$src_prefix = env_or('DEV_MIG_SRC_PREFIX', 'oc_');
 $dst_prefix = env_or('DEV_DB_PREFIX', 'oc_');
 
 if ($src_db === '') {
@@ -68,10 +143,8 @@ if ($src_db === '') {
 	exit(1);
 }
 
-$source = connect_db($src_host, $src_user, $src_pass, $src_db, $src_port);
-$target = connect_db($dst_host, $dst_user, $dst_pass, $dst_db, $dst_port);
-
-$table_suffixes = array(
+$required = array(
+	'language',
 	'category',
 	'category_description',
 	'category_path',
@@ -83,113 +156,192 @@ $table_suffixes = array(
 	'product_to_store'
 );
 
+$staged = array(); // destination table => staging table
 $counts = array();
+$target = null;
+$swapped = false;
 
 try {
-	$target->begin_transaction();
-	$target->query('SET FOREIGN_KEY_CHECKS = 0');
+	$source = connect_db(
+		env_or('DEV_MIG_SRC_HOST', '127.0.0.1'),
+		env_or('DEV_MIG_SRC_USER', 'root'),
+		env_or('DEV_MIG_SRC_PASS', ''),
+		$src_db,
+		(int) env_or('DEV_MIG_SRC_PORT', '3306')
+	);
+	$target = connect_db(
+		env_or('DEV_DB_HOSTNAME', '127.0.0.1'),
+		env_or('DEV_DB_USERNAME', 'root'),
+		env_or('DEV_DB_PASSWORD', ''),
+		env_or('DEV_DB_DATABASE', 'galleon_dev'),
+		(int) env_or('DEV_DB_PORT', '3306')
+	);
 
-	foreach ($table_suffixes as $suffix) {
+	if (schema_identity($source) === schema_identity($target) && $src_prefix === $dst_prefix) {
+		throw new RuntimeException('Source and target are the same tables. Nothing was changed.');
+	}
+
+	// Fail on truncation, but allow the zero dates found in OpenCart 1.5 data.
+	$target->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION'");
+
+	$missing = array();
+
+	foreach ($required as $suffix) {
+		if (!table_exists($source, $src_prefix . $suffix)) {
+			$missing[] = "source {$src_prefix}{$suffix}";
+		}
+
+		if (!table_exists($target, $dst_prefix . $suffix)) {
+			$missing[] = "target {$dst_prefix}{$suffix}";
+		}
+	}
+
+	if ($missing) {
+		throw new RuntimeException('Missing tables: ' . implode(', ', $missing));
+	}
+
+	foreach ($required as $suffix) {
 		$src_table = $src_prefix . $suffix;
 		$dst_table = $dst_prefix . $suffix;
-
-		if (!table_exists($source, $src_table)) {
-			echo "SKIP source table missing: {$src_table}\n";
-			continue;
-		}
-
-		if (!table_exists($target, $dst_table)) {
-			echo "SKIP target table missing: {$dst_table}\n";
-			continue;
-		}
+		$staging = $dst_prefix . '_mig_' . $suffix;
 
 		$src_columns = columns_for($source, $src_table);
 		$dst_columns = columns_for($target, $dst_table);
-		$common_columns = array_values(array_intersect($dst_columns, $src_columns));
 
-		if (!$common_columns) {
-			echo "SKIP no shared columns: {$src_table} -> {$dst_table}\n";
-			continue;
+		$target->query('DROP TABLE IF EXISTS ' . quote_identifier($staging));
+		$target->query('CREATE TABLE ' . quote_identifier($staging) . ' LIKE ' . quote_identifier($dst_table));
+		$staged[$dst_table] = $staging;
+		widen_columns($target, $staging, $src_columns, $dst_columns);
+
+		$columns = array_keys(array_intersect_key($dst_columns, $src_columns));
+
+		if (isset($dst_columns['meta_title']) && !isset($src_columns['meta_title'])) {
+			$columns[] = 'meta_title';
 		}
 
-		$column_sql = implode(', ', array_map('quote_identifier', $common_columns));
+		$dropped = array_keys(array_diff_key($src_columns, $dst_columns));
 
-		$target->query("TRUNCATE TABLE `{$dst_table}`");
-		$target->query("INSERT INTO `{$dst_table}` ({$column_sql}) SELECT {$column_sql} FROM `{$src_table}`");
+		if ($dropped) {
+			echo "NOTE {$src_table}: columns with no target, not copied: " . implode(', ', $dropped) . "\n";
+		}
 
-		$src_count_result = $source->query("SELECT COUNT(*) AS c FROM `{$src_table}`");
-		$dst_count_result = $target->query("SELECT COUNT(*) AS c FROM `{$dst_table}`");
-		$src_count = (int) $src_count_result->fetch_assoc()['c'];
-		$dst_count = (int) $dst_count_result->fetch_assoc()['c'];
-		$src_count_result->free();
-		$dst_count_result->free();
+		$rows = array();
 
-		$counts[] = array(
-			'suffix' => $suffix,
-			'source' => $src_count,
-			'target' => $dst_count
-		);
+		foreach ($source->query('SELECT * FROM ' . quote_identifier($src_table)) as $row) {
+			$rows[] = transform_row($suffix, $row, $dst_columns);
+		}
 
-		echo "MIGRATED {$src_table} -> {$dst_table}: {$src_count} rows\n";
+		insert_rows($target, $staging, $columns, $rows);
+
+		$counts[$suffix] = array(row_count($source, $src_table), row_count($target, $staging));
 	}
 
-	// Legacy OpenCart 1.5 commonly stores SEO data in url_alias.
-	$src_url_alias = $src_prefix . 'url_alias';
-	$dst_url_alias = $dst_prefix . 'url_alias';
-	$dst_seo_url = $dst_prefix . 'seo_url';
+	// OpenCart 1.5 keeps SEO keywords in url_alias; 3.0 uses seo_url.
+	if (table_exists($source, $src_prefix . 'url_alias') && table_exists($target, $dst_prefix . 'seo_url')) {
+		$dst_table = $dst_prefix . 'seo_url';
+		$staging = $dst_prefix . '_mig_seo_url';
 
-	if (table_exists($source, $src_url_alias) && table_exists($target, $dst_url_alias)) {
-		$target->query("TRUNCATE TABLE `{$dst_url_alias}`");
-		$target->query("INSERT INTO `{$dst_url_alias}` (`query`, `keyword`) SELECT `query`, `keyword` FROM `{$src_url_alias}`");
+		$target->query('DROP TABLE IF EXISTS ' . quote_identifier($staging));
+		$target->query('CREATE TABLE ' . quote_identifier($staging) . ' LIKE ' . quote_identifier($dst_table));
+		$staged[$dst_table] = $staging;
 
-		$src_count_result = $source->query("SELECT COUNT(*) AS c FROM `{$src_url_alias}`");
-		$dst_count_result = $target->query("SELECT COUNT(*) AS c FROM `{$dst_url_alias}`");
-		$src_count = (int) $src_count_result->fetch_assoc()['c'];
-		$dst_count = (int) $dst_count_result->fetch_assoc()['c'];
-		$src_count_result->free();
-		$dst_count_result->free();
+		$rows = array();
 
-		$counts[] = array(
-			'suffix' => 'url_alias',
-			'source' => $src_count,
-			'target' => $dst_count
-		);
+		foreach ($source->query('SELECT `query`, `keyword` FROM ' . quote_identifier($src_prefix . 'url_alias')) as $row) {
+			$rows[] = $row + array('store_id' => 0, 'language_id' => 1);
+		}
 
-		echo "MIGRATED {$src_url_alias} -> {$dst_url_alias}: {$src_count} rows\n";
-	} elseif (table_exists($source, $src_url_alias) && table_exists($target, $dst_seo_url)) {
-		$target->query("TRUNCATE TABLE `{$dst_seo_url}`");
-		$target->query("INSERT INTO `{$dst_seo_url}` (`store_id`, `language_id`, `query`, `keyword`) SELECT 0, 1, `query`, `keyword` FROM `{$src_url_alias}`");
+		insert_rows($target, $staging, array('store_id', 'language_id', 'query', 'keyword'), $rows);
 
-		$src_count_result = $source->query("SELECT COUNT(*) AS c FROM `{$src_url_alias}`");
-		$dst_count_result = $target->query("SELECT COUNT(*) AS c FROM `{$dst_seo_url}`");
-		$src_count = (int) $src_count_result->fetch_assoc()['c'];
-		$dst_count = (int) $dst_count_result->fetch_assoc()['c'];
-		$src_count_result->free();
-		$dst_count_result->free();
-
-		$counts[] = array(
-			'suffix' => 'seo_url_from_url_alias',
-			'source' => $src_count,
-			'target' => $dst_count
-		);
-
-		echo "MIGRATED {$src_url_alias} -> {$dst_seo_url}: {$src_count} rows\n";
+		$counts['seo_url'] = array(row_count($source, $src_prefix . 'url_alias'), row_count($target, $staging));
 	}
 
-	$target->query('SET FOREIGN_KEY_CHECKS = 1');
-	$target->commit();
+	foreach ($counts as $suffix => list($src_count, $dst_count)) {
+		if ($src_count !== $dst_count) {
+			throw new RuntimeException("Row count mismatch for {$suffix}: source={$src_count} staged={$dst_count}");
+		}
+	}
+
+	$handled = $required;
+
+	if (isset($counts['seo_url'])) {
+		$handled[] = 'url_alias';
+	}
+
+	$skipped = array();
+
+	foreach ($source->query('SHOW TABLES') as $row) {
+		$table = (string) reset($row);
+		$suffix = substr($table, strlen($src_prefix));
+
+		if (strpos($table, $src_prefix) === 0 && !in_array($suffix, $handled, true) && strpos($suffix, '_mig_') !== 0) {
+			$count = row_count($source, $table);
+
+			if ($count > 0) {
+				$skipped[] = "{$table} ({$count})";
+			}
+		}
+	}
+
+	$embedded = 0;
+
+	foreach (array('product_description', 'category_description') as $suffix) {
+		$result = $source->query('SELECT COUNT(*) AS c FROM ' . quote_identifier($src_prefix . $suffix) . " WHERE `description` LIKE '%image/data/%'");
+		$embedded += (int) $result->fetch_assoc()['c'];
+	}
+
+	$renames = array();
+	$old_tables = array();
+
+	foreach ($staged as $dst_table => $staging) {
+		$old = $staging . '_old';
+		$target->query('DROP TABLE IF EXISTS ' . quote_identifier($old));
+		$renames[] = quote_identifier($dst_table) . ' TO ' . quote_identifier($old);
+		$renames[] = quote_identifier($staging) . ' TO ' . quote_identifier($dst_table);
+		$old_tables[] = quote_identifier($old);
+	}
+
+	$target->query('RENAME TABLE ' . implode(', ', $renames));
+	$swapped = true;
+	$staged = array();
+	$target->query('DROP TABLE IF EXISTS ' . implode(', ', $old_tables));
+
+	if (table_exists($target, $dst_prefix . 'setting')) {
+		$target->query('UPDATE ' . quote_identifier($dst_prefix . 'setting') . " SET `value` = '" . PDF_MAX_BYTES . "' WHERE `key` = 'config_file_max_size'");
+	}
+
+	// The storefront menu is cached on disk.
+	$menu_cache = __DIR__ . '/../cache/top_categories';
+
+	if (is_file($menu_cache) && !unlink($menu_cache)) {
+		echo "NOTE could not delete {$menu_cache}; it refreshes on its own within 5 minutes.\n";
+	}
+
+	echo "\nReconciliation summary:\n";
+
+	foreach ($counts as $suffix => list($src_count, $dst_count)) {
+		echo sprintf("- %-22s source=%-8d target=%-8d OK\n", $suffix, $src_count, $dst_count);
+	}
+
+	if ($skipped) {
+		echo "\nSource tables with data that this script does NOT migrate:\n  " . implode(', ', $skipped) . "\n";
+	}
+
+	if ($embedded) {
+		echo "\nNOTE {$embedded} description(s) embed 'image/data/' links; check them by hand.\n";
+	}
+
+	echo "\nDone.\n";
 } catch (Throwable $e) {
-	$target->query('SET FOREIGN_KEY_CHECKS = 1');
-	$target->rollback();
-	fwrite(STDERR, "Migration failed: " . $e->getMessage() . "\n");
+	if ($swapped) {
+		fwrite(STDERR, "The new data IS in place, but a clean-up step failed: " . $e->getMessage() . "\n");
+		exit(2);
+	}
+
+	foreach ($staged as $staging) {
+		$target->query('DROP TABLE IF EXISTS ' . quote_identifier($staging));
+	}
+
+	fwrite(STDERR, "Migration failed, target unchanged: " . $e->getMessage() . "\n");
 	exit(1);
 }
-
-echo "\nReconciliation summary:\n";
-
-foreach ($counts as $row) {
-	$status = $row['source'] === $row['target'] ? 'OK' : 'MISMATCH';
-	echo sprintf("- %-22s source=%-8d target=%-8d %s\n", $row['suffix'], $row['source'], $row['target'], $status);
-}
-
-echo "\nDone.\n";

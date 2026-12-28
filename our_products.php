@@ -2,9 +2,7 @@
 	require_once('includes/application.php');
 	require_once('includes/catalog.php');
 
-	$categoryID = $_GET['category_id'];
-	if(!isset($categoryID))
-		$categoryID = 0;
+	$categoryID = isset($_GET['category_id']) ? (int) $_GET['category_id'] : 0;
 
 	$categoryTree = getCategoryTree($categoryID);
 	$categories = getCategories($categoryID);
@@ -48,7 +46,7 @@
                                 <tr>
                                   <td width="6%" rowspan="2"><table border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E" style="width: 115px; height: 115px">
                                       <tr>
-                                        <td><a href="our_products.php?category_id=<?php echo $category['category_id']; ?>"><img src="cms/image/<?php echo $category['image'] != '' ? $category['image'] : 'data/categories/default.jpg'; ?>" style="max-width: 113px; max-height: 113px" border="0" /></a></td>
+                                        <td><a href="our_products.php?category_id=<?php echo $category['category_id']; ?>"><img src="cms/image/<?php echo $category['image'] != '' ? $category['image'] : 'catalog/categories/default.jpg'; ?>" style="max-width: 113px; max-height: 113px" border="0" /></a></td>
                                       </tr>
                                   </table></td>
                                   <td width="94%" height="92" valign="top"><div align="left"><span class="style11"><?php echo $category['category_name']; ?></span></div></td>
@@ -87,7 +85,7 @@
                                 <tr>
                                   <td width="6%" rowspan="2"><table width="44%" border="1" cellpadding="1" cellspacing="0" bordercolor="#A2CA0E" style="width: 115px; height: 115px">
                                       <tr>
-                                        <td align="center"><a href="product_detail.php?product_id=<?php echo $product['product_id']; ?>"><img src="cms/image/<?php echo $product['image'] != '' ? $product['image'] : 'data/products/default.jpg'; ?>" style="max-width: 113px; max-height: 113px" border="0" /></a></td>
+                                        <td align="center"><a href="product_detail.php?product_id=<?php echo $product['product_id']; ?>"><img src="cms/image/<?php echo $product['image'] != '' ? $product['image'] : 'catalog/products/default.jpg'; ?>" style="max-width: 113px; max-height: 113px" border="0" /></a></td>
                                       </tr>
                                   </table></td>
                                   <td width="94%" height="92" valign="top"><div align="left"><span class="style11"><?php echo $product['name']; ?></span></div></td>

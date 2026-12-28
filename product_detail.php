@@ -2,8 +2,14 @@
         require_once('includes/application.php');
         require_once('includes/catalog.php');
 
-        $productID = $_GET['product_id'];
+        $productID = isset($_GET['product_id']) ? (int) $_GET['product_id'] : 0;
         $productDetail = getProductDetail($productID);
+
+	if(!$productDetail) {
+		http_response_code(404);
+		exit('Product not found. <a href="our_products.php">Back to products</a>');
+	}
+
 	$categoryTree = getCategoryTree($productDetail['category_id']);
 
 	$bannerStr = '<div id="opbanner"></div>';

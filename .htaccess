@@ -1,0 +1,6 @@
+# Apache 2.4. nginx ignores this file: see "Web server" in README-upgrade.md.
+Options -Indexes
+
+<FilesMatch "(?i)(^\.git|\.(md|log|bak|sql|ini)$|\.php\.)">
+	Require all denied
+</FilesMatch>

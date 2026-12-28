@@ -7,10 +7,14 @@ function catalog_table($name) {
 	return DB_PREFIX . $name;
 }
 
-function genTopCategoryCache($force=false) {
-	$cacheFile = "cache/top_categories";
+define('TOP_CATEGORY_CACHE', __DIR__ . '/../cache/top_categories');
+define('TOP_CATEGORY_CACHE_TTL', 300);
 
-	if($force || !file_exists($cacheFile)) {
+function genTopCategoryCache($force=false) {
+	$cacheFile = TOP_CATEGORY_CACHE;
+
+	// Expires so that category edits made in the admin show up.
+	if($force || !file_exists($cacheFile) || time() - filemtime($cacheFile) > TOP_CATEGORY_CACHE_TTL) {
 		$topCategories = array();
 
 		foreach(array("en"=>1, "tc"=>2) as $lang=>$langID) {
@@ -21,7 +25,11 @@ function genTopCategoryCache($force=false) {
 			}
 		}
 
-		file_put_contents($cacheFile, json_encode($topCategories));
+		if(!is_dir(dirname($cacheFile))) {
+			mkdir(dirname($cacheFile), 0775, true);
+		}
+
+		file_put_contents($cacheFile, json_encode($topCategories), LOCK_EX);
 	}
 }
 

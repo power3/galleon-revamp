@@ -1070,12 +1070,13 @@ class ControllerCatalogProduct extends Controller {
 		$data['product_images'] = array();
 
 		foreach ($product_images as $product_image) {
-			if (is_file(DIR_IMAGE . $product_image['image'])) {
-				$image = $product_image['image'];
-				$extension = utf8_strtolower(pathinfo($product_image['image'], PATHINFO_EXTENSION));
-				$thumb = $extension == 'pdf' ? 'catalog/pdf_icon.png' : $product_image['image'];
+			// Keep the stored path even if the file is missing, so saving the form cannot erase it.
+			$image = $product_image['image'];
+
+			if (is_file(DIR_IMAGE . $image)) {
+				$extension = utf8_strtolower(pathinfo($image, PATHINFO_EXTENSION));
+				$thumb = $extension == 'pdf' ? 'catalog/pdf_icon.png' : $image;
 			} else {
-				$image = '';
 				$thumb = 'no_image.png';
 			}
 

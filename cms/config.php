@@ -8,10 +8,10 @@ define('HTTP_SERVER', $dev_base);
 define('HTTPS_SERVER', $dev_base);
 
 // DIR
-define('DIR_APPLICATION', '/Volumes/KTW02/source/galleon/dev/cms/catalog/');
-define('DIR_SYSTEM', '/Volumes/KTW02/source/galleon/dev/cms/system/');
-define('DIR_IMAGE', '/Volumes/KTW02/source/galleon/dev/cms/image/');
-define('DIR_STORAGE', '/Volumes/KTW02/source/galleon/dev/storage/');
+define('DIR_APPLICATION', __DIR__ . '/catalog/');
+define('DIR_SYSTEM', __DIR__ . '/system/');
+define('DIR_IMAGE', __DIR__ . '/image/');
+define('DIR_STORAGE', dirname(__DIR__) . '/storage/');
 define('DIR_LANGUAGE', DIR_APPLICATION . 'language/');
 define('DIR_TEMPLATE', DIR_APPLICATION . 'view/theme/');
 define('DIR_CONFIG', DIR_SYSTEM . 'config/');

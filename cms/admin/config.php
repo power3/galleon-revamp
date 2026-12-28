@@ -11,11 +11,11 @@ define('HTTPS_SERVER', $dev_admin);
 define('HTTPS_CATALOG', $dev_store);
 
 // DIR
-define('DIR_APPLICATION', '/Volumes/KTW02/source/galleon/dev/cms/admin/');
-define('DIR_SYSTEM', '/Volumes/KTW02/source/galleon/dev/cms/system/');
-define('DIR_IMAGE', '/Volumes/KTW02/source/galleon/dev/cms/image/');
-define('DIR_STORAGE', '/Volumes/KTW02/source/galleon/dev/storage/');
-define('DIR_CATALOG', '/Volumes/KTW02/source/galleon/dev/cms/catalog/');
+define('DIR_APPLICATION', dirname(__DIR__) . '/admin/');
+define('DIR_SYSTEM', dirname(__DIR__) . '/system/');
+define('DIR_IMAGE', dirname(__DIR__) . '/image/');
+define('DIR_STORAGE', dirname(__DIR__, 2) . '/storage/');
+define('DIR_CATALOG', dirname(__DIR__) . '/catalog/');
 define('DIR_LANGUAGE', DIR_APPLICATION . 'language/');
 define('DIR_TEMPLATE', DIR_APPLICATION . 'view/template/');
 define('DIR_CONFIG', DIR_SYSTEM . 'config/');
