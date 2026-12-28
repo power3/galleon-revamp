@@ -244,35 +244,6 @@ a:focus-visible {
 	bottom: 16px;
 }
 
-/* Our Products banner */
-#opbanner {
-	position: relative;
-	z-index: 2;
-	height: 190px;
-	overflow: hidden;
-	background: var(--blue);
-}
-#opbanner .wrap {
-	height: 100%;
-}
-#opbanner h1,
-.page-banner h1 {
-	font: 600 44px/1.15 var(--corporate);
-	letter-spacing: -.015em;
-	color: #ffffff;
-}
-#opbanner h1 {
-	position: absolute;
-	left: 8px;
-	top: 50%;
-	transform: translateY(-50%);
-}
-#opbanner img {
-	position: absolute;
-	right: 0;
-	bottom: 4px;
-}
-
 /* Interior pages: keep the chart and the focal point aligned to the 968px column. */
 .page-banner {
 	position: relative;
@@ -306,7 +277,11 @@ a:focus-visible {
 }
 .page-banner h1 {
 	margin-left: 32px;
+	font: 600 44px/1.15 var(--corporate);
+	letter-spacing: -.015em;
+	color: #ffffff;
 }
+.page-banner-products { --sea: #146779; --photo: url(../images/home-coffee.webp); --ratio: 2000 / 414; }
 .page-banner-company { --sea: #126899; --photo: url(../images/title-company.webp); --ratio: 1024 / 204; }
 .page-banner-services { --sea: #007878; --photo: url(../images/title-services.webp); --ratio: 1024 / 216; }
 .page-banner-contact { --sea: #1d5985; --photo: url(../images/title-contact.webp); --ratio: 1024 / 198; }
@@ -411,11 +386,6 @@ a:focus-visible {
 }
 
 /* Proposed product families, only enabled in the local icon preview. */
-.category-preview #opbanner img {
-	width: 630px;
-	height: auto;
-	bottom: 9px;
-}
 .category-preview .has-mega:focus-within .mega {
 	transition: none;
 }

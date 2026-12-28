@@ -29,9 +29,5 @@ function pageBanner($title, $pattern) {
 		'</div></div>';
 }
 
-define('PRODUCTS_BANNER',
-	'<div id="opbanner"><div class="wrap">' .
-	'<h1>Our Products</h1>' .
-	'<img src="images/banner_products.webp?ver=1.0" width="660" height="180" alt="" />' .
-	'</div></div>');
+define('PRODUCTS_BANNER', pageBanner('Our Products', 'products'));
 ?>

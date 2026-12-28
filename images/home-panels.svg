@@ -25,39 +25,38 @@
   </symbol>
 
   <symbol id="services" viewBox="0 0 300 150">
-    <!-- A product sketch, pencil and the lightbulb above the drawing board -->
-    <circle cx="149" cy="79" r="67" fill="#ffdd78"/>
-    <g stroke="#182d3d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-      <g transform="rotate(-9 138 86)">
-        <rect x="83" y="36" width="107" height="101" rx="7" fill="#2fd6b5"/>
-        <rect x="90" y="31" width="95" height="99" rx="6" fill="#fffdf6"/>
-        <path d="M104 26v11m17-11v11m17-11v11m17-11v11m17-11v11"/>
-        <path stroke="#acd9e6" stroke-width="2" d="M99 51h77M99 65h77M99 79h77M99 93h77m-77 14h77"/>
-        <g stroke-width="2.6">
-          <circle cx="118" cy="67" r="9" fill="#ff9986"/>
-          <circle cx="155" cy="67" r="9" fill="#ff9986"/>
-          <path fill="#ff9986" d="M137 60c-15 0-24 11-24 25 0 13 11 19 24 19s24-6 24-19c0-14-9-25-24-25Z"/>
-          <ellipse cx="137" cy="91" rx="11" ry="8" fill="#fff1d4" stroke="none"/>
-          <path d="M127 80v1m20-1v1m-13 7h6l-3 3Z" fill="#182d3d"/>
-          <path fill="none" d="M133 94q4 4 8 0"/>
-        </g>
-        <path fill="none" stroke-width="2.2" stroke="#4485aa" d="M109 109v9m0-5h52m0-4v9"/>
+    <!-- Espresso machine: engineering elevation and finished product -->
+    <g fill="none" stroke="#427385" stroke-width="1.1">
+      <path opacity=".38" stroke-dasharray="4 3" d="M14 31H282M14 62H282M14 119H282M82 13V136M199 13V136"/>
+      <path d="M45 26V12m74 14V12M45 18h74m-77 3 6-6m68 6 6-6M39 31H18m21 88H18m6-88v88m-3-85 6-6m-6 94 6-6"/>
+      <path d="M45 39q0-8 8-8h58q8 0 8 8v23H45Zm5 23v45h64V62m-69 45h74v12H45Zm11-76v-5h52v5M50 113h64M45 56h74M69 62v8h26v-8m-23 8v5h20v-5m-10 5v6m13-14h10l22 3v5l-22-4H95m-37-9v13L44 94v6"/>
+      <circle cx="82" cy="44" r="8"/>
+      <path d="M82 44l3-4m-31 4h9m38 0h9M45 125v10m74-10v10m-74-5h74m-77 3 6-6m68 6 6-6"/>
+    </g>
+    <ellipse cx="203" cy="133" rx="72" ry="5" fill="#d9ad50" opacity=".4"/>
+    <g stroke="#103852" stroke-width="2.4" stroke-linejoin="round">
+      <path fill="#103852" d="M151 122h14v11h-14zm80 0h14v11h-14z"/>
+      <path fill="#9ec5cc" d="M151 52h94v64h-94z"/>
+      <path fill="#497d90" stroke="none" d="M152 58h92v51l-12-8V72h-70v30l-10 7Z"/>
+      <path fill="#fff" d="M158 21v-6h80v6z"/>
+      <path fill="#147f88" d="M145 32q0-11 11-11h84q11 0 11 11v28H145Z"/>
+      <path fill="#55bcb8" stroke="none" d="M147 34q0-11 10-11h82q9 0 10 9l-7-4h-86Z"/>
+      <path fill="#e6f5f5" d="M145 54h106v7H145zM181 61h34v10h-34zm5 10h24v7h-24z"/>
+      <path fill="#103852" d="M195 78h6v5h-6zm15-9 57 4v7l-57-6z"/>
+      <circle cx="198" cy="38" r="12" fill="#fff"/>
+      <path fill="none" d="M198 40l5-8m-13 6a8 8 0 0 1 5-7"/>
+      <g fill="#ffca52">
+        <circle cx="163" cy="38" r="5"/>
+        <circle cx="233" cy="38" r="5"/>
       </g>
-      <g transform="rotate(33 206 81)">
-        <rect x="195" y="25" width="22" height="89" rx="5" fill="#ff776e"/>
-        <path fill="#45cafa" d="M195 44h22v70l-11 20-11-20Z"/>
-        <path fill="#ffe0aa" d="m195 114 6-4 5 4 5-4 6 4-11 20Z"/>
-        <path fill="#fff" d="M195 37h22v9h-22Z"/>
-        <path d="M201 46v64m10-64v64m-9 17h8" stroke-width="2.3"/>
-      </g>
-      <g transform="rotate(-20 71 66)">
-        <path fill="#ffbd23" d="M62 79c0-10-13-11-13-27a22 22 0 0 1 44 0c0 16-13 17-13 27Z"/>
-        <path fill="#fff" d="M61 78h20v6q0 5-6 5h-8q-6 0-6-5Z"/>
-        <path d="M68 93h6M71 77V62m-6-6 6 6 6-6M71 20v-7M48 28l-6-6m-1 28h-8m15 23-6 6" fill="none"/>
-        <path d="M58 51q0-8 8-11" fill="none" stroke="#fff" stroke-width="4"/>
-      </g>
-      <path d="M253 65v16m-8-8h16M52 113v12m-6-6h12" stroke-width="2.6"/>
-      <circle cx="229" cy="116" r="5" fill="#ff7e84"/>
+      <path fill="none" stroke-width="4" d="M164 62v16l-20 19v7"/>
+      <path fill="none" stroke="#fff" stroke-width="1.5" d="M164 63v15l-20 19"/>
+      <path fill="none" stroke="#fff" stroke-width="4" d="M214 92h6c10 0 6 12-9 12"/>
+      <path fill="#fff" d="M179 89h38q-1 16-12 21h-14q-11-5-12-21Z"/>
+      <path fill="#d2e6e9" d="M151 106h94l6 9v12H145v-12z"/>
+      <path fill="#fff" d="M172 105h52l-7 5h-38Z"/>
+      <path fill="#147f88" d="M145 115h106v12H145z"/>
+      <path stroke="#fff" d="M181 121h34"/>
     </g>
   </symbol>
 
