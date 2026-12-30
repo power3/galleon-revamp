@@ -32,8 +32,22 @@ body {
 	flex-direction: column;
 	min-width: 968px;
 	min-height: 100vh;
-	background-color: var(--sky-wash);
-	background-image: linear-gradient(rgba(238, 248, 255, 0) 420px, #eef8ff 900px), url(../images/blocks.svg);
+	background-color: #e6eaeb;
+	background-image: url(../images/bg02.jpeg);
+	background-repeat: repeat;
+	background-size: 360px 360px;
+}
+body.page-bg-01 {
+	background-color: #f0f5f6;
+	background-image: url(../images/bg01.jpeg);
+}
+body.page-bg-02 {
+	background-color: #e6eaeb;
+	background-image: url(../images/bg02.jpeg);
+}
+body.page-bg-03 {
+	background-color: #fdfefe;
+	background-image: url(../images/bg03.jpeg);
 }
 
 a {

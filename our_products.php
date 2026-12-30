@@ -4,18 +4,28 @@
 	require_once('includes/theme.php');
 
 	$categoryID = isset($_GET['category_id']) ? (int) $_GET['category_id'] : 0;
+	$sectionName = isset($_GET['section']) ? (string) $_GET['section'] : '';
+
+	$bannerStr = PRODUCTS_BANNER;
+
+	include_once('includes/header.php');
+
+	// Visiting Our Products with no category opens the first one, currently Toys.
+	if (CATEGORY_PREVIEW && !$categoryID && $sectionName === '' && $topCategories) {
+		if (!empty($topCategories[0]['category_id'])) {
+			$categoryID = (int) $topCategories[0]['category_id'];
+		} else {
+			$sectionName = $topCategories[0]['icon'];
+		}
+	}
 
 	$categoryTree = getCategoryTree($categoryID);
 	$previewRoot = CATEGORY_PREVIEW && !$categoryID;
 	$categories = $previewRoot ? [] : getCategories($categoryID);
 	$products = $previewRoot ? [] : getProducts($categoryID);
 
-	$bannerStr = PRODUCTS_BANNER;
-
-	include_once('includes/header.php');
-
 	if (CATEGORY_PREVIEW) {
-		$selected = previewSelection($topCategories, $categoryTree, $previewRoot ? ($_GET['section'] ?? '') : '');
+		$selected = previewSelection($topCategories, $categoryTree, $previewRoot ? $sectionName : '');
 		$section = $topCategories[$selected] ?? null;
 		if ($section && !isset($section['category_id'])) {
 			array_unshift($categoryTree, $section);

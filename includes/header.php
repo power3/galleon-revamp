@@ -17,6 +17,19 @@
 	if($currentPage == 'product_detail.php')
 		$currentPage = 'our_products.php';
 	$current = array($currentPage => ' aria-current="page"');
+
+	$pageBackgrounds = array(
+		'index.php' => 'page-bg-03',
+		'about_us.php' => 'page-bg-01',
+		'our_services.php' => 'page-bg-03',
+		'our_products.php' => 'page-bg-02',
+		'contact.php' => 'page-bg-01',
+		'download.php' => 'page-bg-03',
+		'client_testimonials.php' => 'page-bg-02',
+	);
+	$bodyClasses = array(isset($pageBackgrounds[$currentPage]) ? $pageBackgrounds[$currentPage] : 'page-bg-02');
+	if (CATEGORY_PREVIEW)
+		$bodyClasses[] = 'category-preview';
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -24,12 +37,12 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>Galleon Industrial Ltd.</title>
 <link rel="stylesheet" type="text/css" href="css/lrtk.css?ver=2.1" />
-<link rel="stylesheet" type="text/css" href="css/style.css?ver=2.5" />
+<link rel="stylesheet" type="text/css" href="css/style.css?ver=3.0" />
 <script type="text/javascript" src="js/jquery-1.10.2.min.js"></script>
 <script type="text/javascript" src="js/focus.js?ver=2.1"></script>
 </head>
 
-<body<?php if (CATEGORY_PREVIEW) echo ' class="category-preview"'; ?>>
+<body class="<?php echo implode(' ', $bodyClasses); ?>">
 <div class="topbar">
 	<div class="wrap">
 		<a class="topbar-domain" href="index.php">galleon-group.com</a>
