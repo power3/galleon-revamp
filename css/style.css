@@ -103,7 +103,7 @@ a:focus-visible {
 	top: 0;
 	z-index: 50;
 	height: 94px;
-	background: #a8ed94;
+	background: #b5f0a4;
 }
 .navbar > .wrap {
 	position: static;
@@ -295,7 +295,7 @@ a:focus-visible {
 	letter-spacing: -.015em;
 	color: #ffffff;
 }
-.page-banner-products { --sea: #146779; --photo: url(../images/home-coffee.webp); --ratio: 2000 / 414; }
+.page-banner-products { --sea: #146779; --photo: url(../images/home-coffee.webp?ver=2); --ratio: 4000 / 828; }
 .page-banner-company { --sea: #126899; --photo: url(../images/title-company.webp); --ratio: 1024 / 204; }
 .page-banner-services { --sea: #007878; --photo: url(../images/title-services.webp); --ratio: 1024 / 216; }
 .page-banner-contact { --sea: #1d5985; --photo: url(../images/title-contact.webp); --ratio: 1024 / 198; }

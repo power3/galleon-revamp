@@ -13,7 +13,7 @@ img{ border:none;}
 	width:100%;
 	min-width:968px;
 	max-width:2000px;
-	height:414px;
+	height:600px;
 	position:relative;
 	margin:0 auto;
 	overflow:hidden;
@@ -23,7 +23,7 @@ img{ border:none;}
 .banner_show{
 	width:100%;
 	text-align:center;
-	height:414px;
+	height:600px;
 	overflow:hidden;
 	position:relative;
 }
@@ -43,6 +43,39 @@ img{ border:none;}
 /* Keep the cup and coffee maker together on the narrowest desktop crop. */
 .bannger_inbox .coffee-slide{
 	object-position:32% center;
+}
+.bannger_inbox .slide-blocks{
+	object-position:center 30%;
+}
+.bannger_inbox .slide-sewing{
+	object-position:center 35%;
+}
+.bannger_inbox .slide-building{
+	object-position:center 42%;
+}
+/* Square espresso photo: show the full frame over a blurred fill. */
+.bannger_inbox.slide-fit{
+	background:#1b140f;
+}
+.bannger_inbox.slide-fit .slide-backdrop{
+	position:absolute;
+	inset:0;
+	width:100%;
+	height:100%;
+	object-fit:cover;
+	filter:blur(22px) brightness(.68);
+	transform:scale(1.12);
+}
+.bannger_inbox.slide-fit .slide-photo{
+	position:absolute;
+	left:50%;
+	top:0;
+	z-index:1;
+	width:auto;
+	height:100%;
+	max-width:100%;
+	object-fit:contain;
+	transform:translateX(-50%);
 }
 
 /*翻页*/

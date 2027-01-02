@@ -36,8 +36,8 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>Galleon Industrial Ltd.</title>
-<link rel="stylesheet" type="text/css" href="css/lrtk.css?ver=2.1" />
-<link rel="stylesheet" type="text/css" href="css/style.css?ver=3.0" />
+<link rel="stylesheet" type="text/css" href="css/lrtk.css?ver=2.3" />
+<link rel="stylesheet" type="text/css" href="css/style.css?ver=3.2" />
 <script type="text/javascript" src="js/jquery-1.10.2.min.js"></script>
 <script type="text/javascript" src="js/focus.js?ver=2.1"></script>
 </head>
@@ -53,8 +53,8 @@
 <div class="navbar">
 	<div class="wrap">
 		<a class="navbar-logo" href="index.php" aria-label="Galleon Industrial Ltd.">
+			<img src="images/galleon-ship.png?ver=2" width="63" height="76" alt="" />
 			<span class="brand-name">Galleon <span>Industrial Ltd.</span></span>
-			<img src="images/galleon-ship.png" width="60" height="76" alt="" />
 		</a>
 		<ul class="navbar-menu">
 			<li><a href="about_us.php"<?php echo isset($current['about_us.php']) ? $current['about_us.php'] : ''; ?>>About Us</a></li>

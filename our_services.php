@@ -5,7 +5,7 @@
 	include_once('includes/application.php');
 	include_once('includes/header.php');
 ?>
-              <p><img src="images/os_pic.png?ver=1.1" width="913" height="802" border="0" usemap="#Map" /><br />
+              <p><img src="images/os_pic.jpg?ver=2" width="913" height="802" border="0" usemap="#Map" alt="Our Services" /><br />
                 <br />
               </p>
 <map name="Map" id="Map">

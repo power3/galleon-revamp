@@ -2,9 +2,16 @@
 	$largeBannerStr =
 		'<div class="banner">' .
 		'	<div class="banner_show" id="banner_show">' .
-		'		<a href="about_us.php" class="bannger_inbox"><img src="images/home-sign.webp" width="2000" height="414" alt="About Galleon Group, since 1968" /></a>' .
-		'		<a href="our_products.php?category_id=20" class="bannger_inbox"><img class="coffee-slide" src="images/home-coffee.webp" width="2000" height="414" alt="Browse Coffee Makers" /></a>' .
-		'		<a href="our_products.php?category_id=73" class="bannger_inbox"><img src="images/home-confectionery.webp" width="2000" height="414" alt="Browse Confectionery" /></a>' .
+		'		<a href="about_us.php" class="bannger_inbox"><img src="images/home-sign.webp?ver=2" width="4000" height="828" alt="About Galleon Group, since 1968" /></a>' .
+		'		<a href="our_products.php?category_id=20" class="bannger_inbox"><img class="coffee-slide" src="images/home-coffee.webp?ver=2" width="4000" height="828" alt="Browse Coffee Makers" /></a>' .
+		'		<a href="our_products.php?category_id=73" class="bannger_inbox"><img src="images/home-confectionery.webp?ver=2" width="4000" height="828" alt="Browse Confectionery" /></a>' .
+		'		<div class="bannger_inbox slide-fit"><img class="slide-backdrop" src="images/slider01.jpeg?ver=2" alt="" /><img class="slide-photo" src="images/slider01.jpeg?ver=2" width="3200" height="3160" alt="Espresso pouring into a cup" /></div>' .
+		'		<div class="bannger_inbox"><img src="images/slider02.jpeg?ver=2" width="3200" height="1716" alt="Container ship at sea" /></div>' .
+		'		<div class="bannger_inbox"><img src="images/slider03.jpeg?ver=3" width="2479" height="1632" alt="Steel coils in a warehouse" /></div>' .
+		'		<div class="bannger_inbox"><img class="slide-blocks" src="images/slider04.jpeg?ver=3" width="2646" height="1568" alt="Child building with wooden blocks" /></div>' .
+		'		<div class="bannger_inbox"><img src="images/slider05.jpeg?ver=2" width="3200" height="2156" alt="Children looking down at the camera" /></div>' .
+		'		<div class="bannger_inbox"><img class="slide-sewing" src="images/slider06.jpeg?ver=3" width="2522" height="1632" alt="Garment worker at a sewing machine" /></div>' .
+		'		<div class="bannger_inbox"><img class="slide-building" src="images/slider07.jpeg?ver=2" width="3200" height="2402" alt="South Seas Centre building" /></div>' .
 		'	</div>' .
 		'</div>';
 
